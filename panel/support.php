@@ -274,6 +274,7 @@ function support_product_env_path(array $installation): string
     $roots = [
         'arzen' => ['C:/laragon/www/Arzen/.env'],
         'napoles' => ['C:/laragon/www/Napoles/.env', 'C:/laragon/www/napoles/.env'],
+        'forjatech' => ['C:/laragon/www/forjatech/.env', 'C:/laragon/www/Forjatech/.env'],
     ];
 
     foreach ([$label, $database] as $key) {
@@ -325,7 +326,7 @@ function support_sso_gaps(array $installation): array
     $gaps = [];
 
     if (! ($installation['sso'] ?? false)) {
-        $gaps[] = 'El ingreso SSO solo está configurado para instalaciones Arzen o Nápoles. Esta instalación se consulta desde el panel.';
+        $gaps[] = 'El ingreso SSO solo está configurado para Arzen, Nápoles y Forjatech. Esta instalación se consulta desde el panel.';
 
         return $gaps;
     }
@@ -379,7 +380,7 @@ function support_enter_installation(array $installation): never
     $now = time();
     $token = support_issue_token([
         'iss' => 'wcodex',
-        'aud' => 'arzen',
+        'aud' => $installation['kind'] === 'forjatech' ? 'forjatech' : 'arzen',
         'tenant' => $installation['id'],
         'host' => $installation['host'],
         'staff_id' => (int) ($user['id'] ?? 0),

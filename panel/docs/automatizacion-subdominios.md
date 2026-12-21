@@ -27,7 +27,7 @@ Un slug nuevo de marca blanca sigue pendiente de alta manual:
 1. Registro DNS del host.
 2. Sitio o vhost en CloudPanel/Nginx.
 3. Certificado SSL de ese host.
-4. Configuración SSO en la instalación Arzen o Nápoles: `WCODEX_SSO_SECRET`, `WCODEX_PANEL_URL` y la ruta `/soporte/acceso/{token}`.
+4. Configuración SSO en Arzen, Nápoles o Forjatech: `WCODEX_SSO_SECRET`, `WCODEX_PANEL_URL` y la ruta `/soporte/acceso/{token}`.
 5. En el panel: `SUPPORT_SSO_SECRET`, `WCODEX_PANEL_URL` y la base de producto accesible.
 
 Si alguno de esos puntos falta, **Abrir** muestra el aviso en el detalle.
@@ -36,7 +36,7 @@ Si alguno de esos puntos falta, **Abrir** muestra el aviso en el detalle.
 
 1. Unir subdominio, licencia e instalación real.
 2. Mantener Soporte leyendo las reservas, y completar el enlace con la base de cada tenant.
-3. Configurar y probar el SSO de Arzen y Nápoles antes de publicar hosts nuevos.
+3. Configurar y probar el SSO de Arzen, Nápoles y Forjatech antes de publicar hosts nuevos.
 4. Separar caminos:
    - Instalación Arzen: sitio CloudPanel nuevo, registro DNS del slug y certificado por host.
    - Forjatech: comodín DNS, vhost que acepte `*.forjatech.wcodex.cloud` y certbot con desafío DNS-01.

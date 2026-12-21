@@ -5,7 +5,10 @@ Panel corporativo de WCodex (`wcodex.cloud`) y landing pública.
 ## Estructura
 
 - `htdocs/`: entrada pública. En local, `index.php` carga `panel/panel.php`. `router.php` sirve el panel con `php -S`.
-- `panel/`: aplicación del panel (login de staff, productos, clientes, licencias comerciales, subdominios, personal y soporte).
+- `panel/`: aplicación del panel (login de staff, productos, empresas, licencias, subdominios, usuarios y soporte).
+- `panel/zentra-console.php`: sirve el panel unificado y reescribe las vistas de plataforma.
+- `panel/sync.php`: sincroniza la ficha de empresa con Zentra, Arzen, Nápoles y Forjatech.
+- `panel/docs/sesion-unificacion-wcodex.md`: cierre de la unificación, las fusiones y la interfaz.
 - `panel/.env`: configuración local o del servidor. No se versiona.
 - `panel/help.php`: ayudas contextuales de cada módulo autenticado.
 - `panel/docs/`: notas operativas del panel.
@@ -16,11 +19,11 @@ Las vistas autenticadas usan densidad compacta: cabecera más baja, tablas con m
 
 El pie es fijo, con una sola línea: **WCodex Innovation Software Solution**. En el panel autenticado usa `.panel-foot`; en la landing, `.dock`. Ambos tienen `min-height: 36px` y el cuerpo deja espacio inferior para no tapar el contenido.
 
-La landing pública mantiene su propio estilo. El resto de módulos (Inicio, Productos, Planes, Clientes, Licencias, Subdominios, Soporte y Personal) comparte `body.page-panel`. Inicio añade `body.page-dashboard`.
+La landing pública mantiene su propio estilo. El menú autenticado es uno solo: Inicio, Productos, Empresas, Licencias, Subdominios, Soporte, Planes, Comercial, Pagos, APIs, Documentos, Usuarios, Descargas y Ajustes. La flecha del borde izquierdo oculta el menú.
 
 ## Ayudas contextuales
 
-Cada módulo autenticado muestra el botón **Ayuda**, al estilo de Arzen: disparador, panel lateral y cierre. El catálogo vive en `panel/help.php`. La ayuda describe el orden de uso, los campos y las restricciones de esa vista. En Subdominios incluye la unicidad del slug y del host, y el análisis de automatización de DNS, Nginx, certificados y CloudPanel.
+Cada sección principal muestra el botón **Ayuda** pegado al borde derecho. Al abrirlo sale el panel lateral con el orden de uso, los campos y las restricciones. El catálogo vive en `panel/help.php`. En Subdominios incluye la unicidad del slug y del host, y el análisis de automatización de DNS, Nginx, certificados y CloudPanel.
 
 ## Subdominios
 
@@ -44,7 +47,7 @@ El módulo **Soporte** es solo para `superadmin`. Lista las instalaciones desde 
 
 **Abrir** entra al detalle de esa fila (`index.php?p=soporte&tenant={id}`), donde `{id}` es el identificador del subdominio.
 
-Los slugs conocidos (`arzen`, `napoles`, `zentra`, `centra`, `forjatech`) resuelven host, URL y base con `ARZEN_*`, `NAPOLES_*`, `ZENTRA_*` y `FORJATECH_*`. Un slug nuevo usa el hostname reservado y, en local, HTTP.
+Los slugs conocidos (`arzen`, `napoles`, `zentra`, `forjatech`) resuelven host, URL y base con `ARZEN_*`, `NAPOLES_*`, `ZENTRA_*` y `FORJATECH_*`. Un slug nuevo usa el hostname reservado y, en local, HTTP.
 
 ### Qué se movió desde Arzen
 
@@ -61,9 +64,9 @@ En el detalle de una instalación Arzen el superadministrador edita estado (`tri
 1. El superadministrador pulsa **Ingresar como soporte**.
 2. El panel firma un token HMAC-SHA256 con `SUPPORT_SSO_SECRET`. El payload incluye emisor, audiencia, host, staff, URL de retorno, vigencia de 90 segundos y un `jti` de un solo uso.
 3. El navegador abre `{url_instalacion}/soporte/acceso/{token}`.
-4. Arzen valida el token, inicia la sesión de soporte y muestra **Volver a WCodex**.
+4. La instalación valida el token, inicia la sesión de soporte y muestra **Volver a WCodex**.
 
-El ingreso automático está habilitado para instalaciones Arzen o Nápoles. Si falta `SUPPORT_SSO_SECRET`, `WCODEX_SSO_SECRET`, la URL del panel, el host no responde o no existe la ruta `/soporte/acceso`, **Abrir** muestra en el detalle qué falta. Zentra y Forjatech se consultan desde el mismo listado; su detalle indica que el SSO no aplica a ese producto.
+El ingreso automático está habilitado para Arzen, Nápoles y Forjatech. Si falta `SUPPORT_SSO_SECRET`, `WCODEX_SSO_SECRET`, la URL del panel, el host no responde o no existe la ruta `/soporte/acceso`, **Abrir** muestra en el detalle qué falta. Zentra se consulta desde el mismo listado; su detalle indica que el SSO no aplica a ese producto.
 
 ## Automatización de subdominios
 
@@ -78,7 +81,7 @@ Orden recomendado para automatizar:
 
 1. Unir subdominio, licencia e instalación real.
 2. Dejar Soporte leyendo esa asignación, como ya lee la tabla de subdominios.
-3. Configurar y probar el SSO de Arzen y Nápoles antes de publicar hosts nuevos.
+3. Configurar y probar el SSO de Arzen, Nápoles y Forjatech antes de publicar hosts nuevos.
 4. Separar caminos: sitio CloudPanel nuevo para una instalación Arzen; comodín solo para `*.forjatech.wcodex.cloud`.
 5. Ejecutar DNS, vhost y certificado con un worker privilegiado. El formulario del panel no debe recargar Nginx.
 6. Dejar la reserva pendiente hasta que HTTPS responda.
@@ -89,7 +92,7 @@ El detalle está en `panel/docs/automatizacion-subdominios.md`.
 
 - `DB_*`: base `wcodex` del panel.
 - `READ_DB_*` / `PRODUCT_DB_*`: lectura y escritura de las bases de producto.
-- `SUPPORT_SSO_SECRET`: secreto compartido con `WCODEX_SSO_SECRET` de Arzen.
+- `SUPPORT_SSO_SECRET`: secreto compartido con `WCODEX_SSO_SECRET` de Arzen, Nápoles y Forjatech.
 - `WCODEX_PANEL_URL`: URL pública del panel, usada en el retorno SSO.
 - `ARZEN_*`, `NAPOLES_*`, `ZENTRA_*`, `FORJATECH_*`: host, URL y base de las instalaciones conocidas.
 

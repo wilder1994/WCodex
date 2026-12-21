@@ -14,7 +14,7 @@ El enlace es una terna, sin duplicar la ficha:
 
 | Producto | `source_database` | `source_table` | `source_key` |
 |---|---|---|---|
-| Zentra / Centra | `zentra` | `security_companies` | id numérico de esa tabla |
+| Zentra | `zentra` | `security_companies` | id numérico de esa tabla |
 | Arzen | `arzen` | `company_settings` | id de la ficha única |
 | Nápoles | `napoles` | `company_settings` | id de la ficha única |
 | Forjatech | `forjatech` | `tenants` | id de texto del tenant, cuando exista |
@@ -30,7 +30,7 @@ Catálogo fijo de productos.
 | Campo | Tipo | Nulo | Notas |
 |---|---|---|---|
 | `id` | bigint unsigned | no | PK |
-| `code` | varchar(32) | no | único: `centra`, `arzen`, `forjatech` |
+| `code` | varchar(32) | no | único: `zentra`, `arzen`, `forjatech` |
 | `name` | varchar(80) | no | nombre visible si no hay marca blanca |
 | `created_at` | timestamp | no | |
 | `updated_at` | timestamp | no | |

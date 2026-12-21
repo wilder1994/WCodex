@@ -111,6 +111,12 @@ function redirect(string $page): never
     exit;
 }
 
+function redirect_url(string $url): never
+{
+    header('Location: '.$url);
+    exit;
+}
+
 function current_user(): ?array
 {
     $id = $_SESSION['staff_id'] ?? null;
@@ -139,23 +145,38 @@ function money(int $cents): string
     return '$'.number_format($cents / 100, 0, ',', '.');
 }
 
+function platform_css_href(): string
+{
+    $manifestPath = 'C:/laragon/www/Zentra/public/build/manifest.json';
+    $file = 'assets/app-DU7FKLvR.css';
+    if (is_file($manifestPath)) {
+        $manifest = json_decode((string) file_get_contents($manifestPath), true);
+        if (is_array($manifest) && isset($manifest['resources/css/app.css']['file'])) {
+            $file = (string) $manifest['resources/css/app.css']['file'];
+        }
+    }
+
+    return zentra_base_url().'/build/'.$file;
+}
+
+function platform_shell_sidebar(array $user, string $here): string
+{
+    $html = '<aside class="panel-side" id="panel-side"><p class="panel-side-kicker">WCodex</p>'
+        .'<p class="panel-side-title">Panel Plataforma</p>'
+        .'<p class="panel-side-role">Súper Admin</p>'
+        .'<nav class="panel-side-nav">'.platform_unified_nav($user, $here, '').'</nav>'
+        .'<p class="panel-side-user">'.e((string) ($user['name'] ?? 'WCodex')).'</p>'
+        .'<form class="panel-side-exit" method="post" action="/index.php?p=salir">'
+        .'<input type="hidden" name="csrf" value="'.e(csrf_token()).'">'
+        .'<button type="submit">Cerrar sesión</button></form></aside>';
+
+    return $html;
+}
+
 function layout(string $title, string $body, ?array $user, string $subtitle = ''): void
 {
-    $nav = [
-        'dashboard' => 'Inicio',
-        'productos' => 'Productos',
-        'planes' => 'Planes',
-        'clientes' => 'Clientes',
-        'licencias' => 'Licencias',
-        'subdominios' => 'Subdominios',
-        'soporte' => 'Soporte',
-        'personal' => 'Personal',
-    ];
-    if (($user['role'] ?? '') !== 'superadmin') {
-        unset($nav['personal'], $nav['soporte']);
-    }
     $here = $_GET['p'] ?? 'dashboard';
-    $isDashboard = $here === 'dashboard';
+    $isDashboard = $here === 'resumen-comercial';
     echo '<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">';
     echo '<title>'.e($title).' · WCodex</title>';
     echo '<style>
@@ -165,6 +186,22 @@ function layout(string $title, string $body, ?array $user, string $subtitle = ''
       header{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:16px 28px;background:#241c14;color:#f6f3ee}
       header strong{letter-spacing:.08em;font-weight:700} nav{display:flex;flex-wrap:wrap;gap:14px}
       nav a{color:#f0e2cc;text-decoration:none} nav a.on{color:#fff;border-bottom:2px solid var(--gold)}
+      .panel-shell{display:grid;grid-template-columns:248px minmax(0,1fr);min-height:calc(100vh - 36px)}
+      .panel-side{background:#241c14;color:#f6f3ee;padding:18px 14px 16px;display:flex;flex-direction:column;gap:8px}
+      .panel-side-kicker{margin:0;font:11px/1.2 sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#cbb89a}
+      .panel-side-title{margin:4px 0 4px;font:18px/1.25 Georgia,serif}
+      .panel-side-role{margin:0 0 12px;font:12px/1.2 sans-serif;color:#cbb89a}
+      .panel-side-user{margin:12px 0 6px;font:12px/1.2 sans-serif;color:#cbb89a}
+      .panel-side-nav{display:flex;flex-direction:column;gap:3px;flex:1 1 auto}
+      .panel-side-nav a{color:#f0e2cc;text-decoration:none;padding:7px 10px;border-radius:8px;font:14px/1.3 sans-serif}
+      .panel-side-nav a.on,.panel-side-nav a:hover{background:#8a6232;color:#fff}
+      .panel-side-nav a.sub{padding-left:22px;font-size:13px}
+      .panel-side-group{margin:14px 0 4px;font:11px/1.2 sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#cbb89a}
+      .panel-side-exit{margin-top:12px}
+      .panel-side-exit button{width:100%}
+      .panel-stage{min-width:0;display:flex;flex-direction:column}
+      .panel-stage > header{background:#241c14;padding:10px 20px}
+      .panel-stage > header strong{font:13px/1.2 sans-serif;letter-spacing:.04em;color:#f0e2cc}
       main{max-width:1080px;margin:0 auto;padding:28px}
       table{width:100%;border-collapse:collapse;background:#fff} th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
       th{font:12px/1.2 sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#6d645b}
@@ -235,30 +272,42 @@ function layout(string $title, string $body, ?array $user, string $subtitle = ''
       body.page-panel .help-drawer__body p,body.page-panel .help-drawer__body li{margin:0 0 6px}
       body.page-panel .help-drawer__body ol{margin:0;padding-left:18px}
       body.help-lock{overflow:hidden}
-      @media (max-width:860px){body.page-dashboard .grid{grid-template-columns:repeat(2,minmax(0,1fr))}body.page-panel .form-grid,body.page-panel .form-grid.cols-2,body.page-panel .detail-grid{grid-template-columns:1fr}}
+      @media (max-width:860px){body.page-dashboard .grid{grid-template-columns:repeat(2,minmax(0,1fr))}body.page-panel .form-grid,body.page-panel .form-grid.cols-2,body.page-panel .detail-grid{grid-template-columns:1fr}.panel-shell{grid-template-columns:1fr}.panel-side-nav{flex-direction:row;flex-wrap:wrap}}
+      body.page-zentra main{max-width:none;padding:0;flex:1 1 auto}
+      body.page-zentra .page-head{display:none}
+      .zentra-frame{width:100%;min-height:calc(100vh - 88px);border:0;background:#f6f3ee;display:block}
+      body.page-panel .platform-shell{display:grid;grid-template-columns:248px minmax(0,1fr);min-height:calc(100vh - 36px)}
+      body.page-panel .platform-stage{min-width:0;display:flex;flex-direction:column;background:var(--paper)}
+      body.page-panel .platform-stage > header{background:#241c14;padding:10px 20px}
+      body.page-panel .platform-stage > header strong{color:#f6f3ee;font:18px/1.2 Georgia,serif;letter-spacing:.04em}
+      body.page-panel .wcodex-nav-link{display:block;color:#f0e2cc;text-decoration:none;padding:7px 10px;border-radius:8px;font:14px/1.3 sans-serif}
+      body.page-panel .wcodex-nav-link.on,body.page-panel .wcodex-nav-link:hover{background:#8a6232;color:#fff}
+      body.page-panel .wcodex-nested-nav p{margin:12px 0 4px;font:11px/1.2 sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#cbb89a}
+      .wcodex-side-toggle{position:fixed;top:50%;z-index:70;width:22px;height:48px;margin:0;padding:0;border:1px solid #e4ddd2;border-left:0;border-radius:0 8px 8px 0;background:#f6f3ee;color:#8a6232;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:2px 0 8px rgba(28,25,21,.12);font:18px/1 Georgia,serif}
+      .wcodex-side-toggle:focus{outline:2px solid #8a6232;outline-offset:2px}
+      body.wcodex-side-collapsed .panel-side{display:none}
+      body.wcodex-side-collapsed .platform-shell{grid-template-columns:minmax(0,1fr)}
     </style></head><body'.($user ? ' class="page-panel'.($isDashboard ? ' page-dashboard' : '').'"' : '').'>';
-    echo '<header><strong>'.($isDashboard ? 'WCodex' : 'WCODEX').'</strong>';
     if ($user) {
-        echo '<nav>';
-        foreach ($nav as $key => $label) {
-            echo '<a class="'.($here === $key ? 'on' : '').'" href="/index.php?p='.$key.'">'.e($label).'</a>';
-        }
-        echo '</nav><form method="post" action="/index.php?p=salir"><input type="hidden" name="csrf" value="'.e(csrf_token()).'"><button type="submit">Salir</button></form>';
+        echo '<div class="platform-shell">'.platform_shell_sidebar($user, $here).'<div class="platform-stage">';
+        echo '<header><strong>'.e($title).'</strong></header><main>';
+    } else {
+        echo '<header><strong>WCODEX</strong></header><main>';
     }
-    echo '</header><main>';
-    $help = $user ? panel_help_for($here) : null;
-    echo '<div class="page-head'.($help ? ' page-head--help' : '').'"><div><h1>'.e($title).'</h1>';
+    echo '<div class="page-head"><div><h1>'.e($title).'</h1>';
     if ($isDashboard && $subtitle !== '') {
         echo '<p class="page-sub">'.e($subtitle).'</p>';
     }
-    echo '</div>';
-    if ($help) {
-        echo panel_help_trigger($help);
-    }
-    echo '</div>';
+    echo '</div></div>';
     echo $body.'</main>';
-    if ($help) {
-        echo panel_help_drawer($help);
+    if ($user) {
+        echo panel_help_chrome($here);
+    }
+    if ($user) {
+        echo '</div></div>';
+    }
+    if ($user) {
+        echo wcodex_sidebar_toggle_html();
     }
     echo '<footer class="panel-foot">WCodex Innovation Software Solution</footer></body></html>';
 }
@@ -300,8 +349,13 @@ function page_login(): void
 
 function page_dashboard(array $user): void
 {
+    page_platform($user, '/admin/dashboard');
+}
+
+function page_resumen_comercial(array $user): void
+{
     $counts = [];
-    foreach (['products' => 'Productos', 'plans' => 'Planes', 'customers' => 'Clientes', 'licenses' => 'Licencias', 'subdomains' => 'Subdominios'] as $table => $label) {
+    foreach (['products' => 'Productos', 'plans' => 'Planes', 'customers' => 'Empresas', 'licenses' => 'Licencias', 'subdomains' => 'Subdominios'] as $table => $label) {
         $counts[$label] = (int) db()->query('SELECT COUNT(*) FROM '.$table)->fetchColumn();
     }
     $cards = '<div class="grid">';
@@ -309,11 +363,11 @@ function page_dashboard(array $user): void
         $cards .= '<div class="stat"><b>'.$count.'</b><span>'.e($label).'</span></div>';
     }
     $cards .= '</div>';
-    $body = $cards.'<h2>Empresas en las bases de producto</h2><p class="note">Solo lectura. No se copian a clientes del panel. El enlace guarda el identificador en <code>source_links</code>.</p>';
+    $body = $cards.'<h2>Empresas en las bases de producto</h2><p class="note">Enlazar une la ficha del producto con el cliente de WCodex. Si el admin cambia el cliente principal en Zentra, la ficha del panel se actualiza.</p>';
     $reader = read_db();
     if (!$reader) {
         $body .= '<p class="err">La conexión de lectura no está disponible.</p>';
-        layout('Inicio', $body, $user, 'Resumen comercial del panel y empresas leídas en cada instalación.');
+        layout('Resumen comercial', $body, $user, 'Resumen comercial del panel y empresas leídas en cada instalación.');
         return;
     }
     $links = db()->query('SELECT source_database, source_table, source_key FROM source_links')->fetchAll();
@@ -322,9 +376,10 @@ function page_dashboard(array $user): void
         $linked[$link['source_database'].'|'.$link['source_table'].'|'.$link['source_key']] = true;
     }
     $sources = [
-        ['zentra', 'security_companies', 'centra', 'Zentra', 'SELECT id, legal_name, email, city FROM zentra.security_companies WHERE deleted_at IS NULL ORDER BY legal_name'],
+        ['zentra', 'security_companies', 'zentra', 'Zentra', 'SELECT id, legal_name, email, city FROM zentra.security_companies WHERE deleted_at IS NULL ORDER BY legal_name'],
         ['arzen', 'company_settings', 'arzen', 'Arzen', 'SELECT id, legal_name, email, city FROM arzen.company_settings ORDER BY id'],
         ['napoles', 'company_settings', 'arzen', 'Nápoles', 'SELECT id, legal_name, email, city FROM napoles.company_settings ORDER BY id'],
+        ['forjatech_demo', 'shop_settings', 'forjatech', 'Forjatech', 'SELECT id, legal_name, email, city FROM forjatech_demo.shop_settings ORDER BY id'],
     ];
     foreach ($sources as [$database, $table, $product, $heading, $sql]) {
         $body .= '<section class="dash-table"><h3>'.e($heading).'</h3><table><tr><th>Id</th><th>Nombre</th><th>Correo</th><th>Ciudad</th><th>Enlace</th></tr>';
@@ -353,7 +408,46 @@ function page_dashboard(array $user): void
         }
         $body .= '</table></section>';
     }
-    layout('Inicio', $body, $user, 'Resumen comercial del panel y empresas leídas en cada instalación.');
+    layout('Resumen comercial', $body, $user, 'Resumen comercial del panel y empresas leídas en cada instalación.');
+}
+
+function page_producto(array $user, string $product): void
+{
+    $catalog = [
+        'arzen' => ['label' => 'Arzen', 'sql' => 'SELECT id, legal_name, email, city FROM arzen.company_settings ORDER BY id'],
+        'napoles' => ['label' => 'Nápoles', 'sql' => 'SELECT id, legal_name, email, city FROM napoles.company_settings ORDER BY id'],
+        'forjatech' => ['label' => 'Forjatech', 'sql' => 'SELECT id, legal_name, email, city FROM forjatech_demo.shop_settings ORDER BY id'],
+    ];
+    if (!isset($catalog[$product])) {
+        redirect('dashboard');
+    }
+    $label = $catalog[$product]['label'];
+    $body = '<p class="note">'.$label.' es un producto de WCodex. La ficha del cliente se administra aquí y el soporte entra por la instalación.</p>';
+    $reader = read_db();
+    $body .= '<table><tr><th>Id</th><th>Nombre</th><th>Correo</th><th>Ciudad</th></tr>';
+    if (!$reader) {
+        $body .= '<tr><td colspan="4">La conexión de lectura no está disponible.</td></tr></table>';
+        layout($label, $body, $user);
+        return;
+    }
+    try {
+        $rows = $reader->query($catalog[$product]['sql'])->fetchAll();
+    } catch (Throwable) {
+        $body .= '<tr><td colspan="4">Base no disponible.</td></tr></table>';
+        layout($label, $body, $user);
+        return;
+    }
+    foreach ($rows as $row) {
+        $body .= '<tr><td>'.e((string) $row['id']).'</td><td>'.e((string) $row['legal_name']).'</td><td>'.e((string) $row['email']).'</td><td>'.e((string) $row['city']).'</td></tr>';
+    }
+    if ($rows === []) {
+        $body .= '<tr><td colspan="4">Sin filas.</td></tr>';
+    }
+    $body .= '</table>';
+    if (($user['role'] ?? '') === 'superadmin') {
+        $body .= '<p><a class="dash-link" href="/index.php?p=soporte">Abrir soporte de instalaciones</a></p>';
+    }
+    layout($label, $body, $user);
 }
 
 function page_productos(array $user): void
@@ -374,7 +468,7 @@ function page_productos(array $user): void
         .'<p class="form-actions"><button type="submit">Agregar producto</button></p></div></form>';
     $body .= '<table><tr><th>Código</th><th>Nombre</th></tr>';
     foreach ($rows as $row) {
-        $body .= '<tr><td>'.e($row['code']).'</td><td>'.e($row['name']).'</td></tr>';
+        $body .= '<tr><td>'.e(product_public_code((string) $row['code'])).'</td><td>'.e(product_public_name((string) $row['code'], (string) $row['name'])).'</td></tr>';
     }
     $body .= '</table>';
     layout('Productos', $body, $user);
@@ -395,12 +489,15 @@ function page_planes(array $user): void
                 $_POST['duration_days'] === '' ? null : (int) $_POST['duration_days'],
                 $_POST['billing_cycle'],
             ]);
-        redirect('planes');
+        redirect_url(platform_url('/admin/pricing'));
     }
-    $products = db()->query('SELECT id, name FROM products ORDER BY name')->fetchAll();
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+        redirect_url(platform_url('/admin/pricing'));
+    }
+    $products = db()->query('SELECT id, code, name FROM products ORDER BY name')->fetchAll();
     $options = '';
     foreach ($products as $product) {
-        $options .= '<option value="'.$product['id'].'">'.e($product['name']).'</option>';
+        $options .= '<option value="'.$product['id'].'">'.e(product_public_name((string) $product['code'], (string) $product['name'])).'</option>';
     }
     $body = '<form class="card" method="post"><input type="hidden" name="csrf" value="'.e(csrf_token()).'">'
         .'<p class="form-title">Nuevo plan</p><div class="form-grid">'
@@ -423,37 +520,157 @@ function page_planes(array $user): void
 
 function page_clientes(array $user): void
 {
+    $notice = '';
+    $fichaId = (int) ($_GET['ficha'] ?? $_GET['id'] ?? 0);
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST' && $fichaId < 1) {
+        redirect_url(platform_url('/admin/companies'));
+    }
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         csrf_check();
-        db()->prepare('INSERT INTO customers (legal_name, trade_name, tax_id, contact_name, contact_email, contact_phone, city, status, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, NOW(), NOW())')
-            ->execute([
-                trim((string) $_POST['legal_name']),
-                trim((string) $_POST['trade_name']) ?: null,
-                trim((string) $_POST['tax_id']) ?: null,
-                trim((string) $_POST['contact_name']),
-                mb_strtolower(trim((string) $_POST['contact_email'])),
-                trim((string) $_POST['contact_phone']) ?: null,
-                trim((string) $_POST['city']) ?: null,
-                $_POST['status'],
-            ]);
-        redirect('clientes');
+        $id = (int) ($_POST['id'] ?? 0);
+        $fields = [
+            'legal_name' => trim((string) $_POST['legal_name']),
+            'trade_name' => trim((string) $_POST['trade_name']) ?: null,
+            'tax_id' => trim((string) $_POST['tax_id']) ?: null,
+            'contact_name' => trim((string) $_POST['contact_name']),
+            'contact_email' => mb_strtolower(trim((string) $_POST['contact_email'])),
+            'contact_phone' => trim((string) $_POST['contact_phone']) ?: null,
+            'city' => trim((string) $_POST['city']) ?: null,
+            'address' => trim((string) ($_POST['address'] ?? '')) ?: null,
+            'department' => trim((string) ($_POST['department'] ?? '')) ?: null,
+            'status' => $_POST['status'],
+        ];
+        if ($id > 0) {
+            customer_store($id, $fields);
+            $pushed = customer_push_linked_products($id);
+            $notice = $pushed
+                ? '<p class="ok">Ficha actualizada. Si está enlazada, el producto quedó igual.</p>'
+                : '<p class="ok">Ficha actualizada en el panel. El producto enlazado no recibió el cambio.</p>';
+            $fichaId = $id;
+            $_GET['vista'] = 'perfil';
+        } else {
+            customer_store(0, $fields);
+            redirect_url(platform_url('/admin/companies'));
+        }
     }
-    $body = '<form class="card" method="post"><input type="hidden" name="csrf" value="'.e(csrf_token()).'">'
-        .'<p class="form-title">Nuevo cliente</p><div class="form-grid">'
-        .'<p class="form-section">Empresa</p>'
-        .field('legal_name', 'Razón social').field('trade_name', 'Nombre comercial', 'text', false).field('tax_id', 'NIT', 'text', false)
-        .'<p class="form-section">Contacto</p>'
-        .field('contact_name', 'Contacto').field('contact_email', 'Correo', 'email').field('contact_phone', 'Teléfono', 'text', false)
-        .field('city', 'Ciudad', 'text', false)
-        .select_field('status', 'Estado', '<option value="prospect">Prospecto</option><option value="active">Activo</option><option value="suspended">Suspendido</option><option value="ended">Terminado</option>')
-        .'<p class="form-actions"><button type="submit">Agregar cliente</button></p></div></form>';
-    $rows = db()->query('SELECT legal_name, contact_name, contact_email, city, status FROM customers ORDER BY legal_name')->fetchAll();
-    $body .= '<table><tr><th>Empresa</th><th>Contacto</th><th>Correo</th><th>Ciudad</th><th>Estado</th></tr>';
-    foreach ($rows as $row) {
-        $body .= '<tr><td>'.e($row['legal_name']).'</td><td>'.e($row['contact_name']).'</td><td>'.e($row['contact_email']).'</td><td>'.e($row['city']).'</td><td>'.e($row['status']).'</td></tr>';
+    $editId = $fichaId;
+    $edit = null;
+    if ($editId > 0) {
+        $statement = db()->prepare('SELECT * FROM customers WHERE id = ?');
+        $statement->execute([$editId]);
+        $edit = $statement->fetch() ?: null;
     }
-    $body .= '</table>';
-    layout('Clientes', $body, $user);
+    if (!$edit) {
+        redirect_url(platform_url('/admin/companies'));
+    }
+    $vista = (string) ($_GET['vista'] ?? 'resumen');
+    if (!in_array($vista, ['resumen', 'perfil', 'expediente', 'historial', 'integraciones'], true)) {
+        $vista = 'resumen';
+    }
+    $value = static fn (string $key): string => e((string) ($edit[$key] ?? ''));
+    $id = (int) $edit['id'];
+    $tabs = [
+        'resumen' => 'Resumen',
+        'perfil' => 'Perfil y ubicación',
+        'expediente' => 'Expediente',
+        'historial' => 'Historial',
+        'integraciones' => 'Integraciones API',
+    ];
+    $nav = '<p class="form-actions">';
+    foreach ($tabs as $key => $label) {
+        $nav .= '<a class="dash-link" href="/index.php?p=empresas&amp;ficha='.$id.'&amp;vista='.$key.'"'.($vista === $key ? ' aria-current="page"' : '').'>'.e($label).'</a> ';
+    }
+    $support = db()->prepare('SELECT id FROM subdomains WHERE customer_id = ? ORDER BY id LIMIT 1');
+    $support->execute([$id]);
+    $supportId = $support->fetchColumn();
+    if ($supportId) {
+        $nav .= '<a class="dash-link" href="/index.php?p=soporte&amp;tenant='.(int) $supportId.'">Soporte</a>';
+    } else {
+        $nav .= '<a class="dash-link" href="/index.php?p=soporte">Soporte</a>';
+    }
+    $nav .= '</p>';
+    $source = null;
+    if (panel_has_column('source_links', 'customer_id')) {
+        $link = db()->prepare('SELECT source_database, source_table, source_key FROM source_links WHERE customer_id = ? ORDER BY id LIMIT 1');
+        $link->execute([$id]);
+        $source = $link->fetch() ?: null;
+    }
+    if ($vista === 'perfil') {
+        $body = $notice.$nav.'<form class="card" method="post"><input type="hidden" name="csrf" value="'.e(csrf_token()).'">'
+            .'<input type="hidden" name="id" value="'.$id.'">'
+            .'<p class="form-title">Perfil y ubicación</p><div class="form-grid">'
+            .'<p class="form-section">Empresa</p>'
+            .'<div class="field"><label for="legal_name">Razón social</label><input id="legal_name" name="legal_name" value="'.$value('legal_name').'" required></div>'
+            .'<div class="field"><label for="trade_name">Nombre comercial</label><input id="trade_name" name="trade_name" value="'.$value('trade_name').'"></div>'
+            .'<div class="field"><label for="tax_id">NIT</label><input id="tax_id" name="tax_id" value="'.$value('tax_id').'"></div>'
+            .'<p class="form-section">Contacto</p>'
+            .'<div class="field"><label for="contact_name">Contacto</label><input id="contact_name" name="contact_name" value="'.$value('contact_name').'" required></div>'
+            .'<div class="field"><label for="contact_email">Correo</label><input id="contact_email" name="contact_email" type="email" value="'.$value('contact_email').'" required></div>'
+            .'<div class="field"><label for="contact_phone">Teléfono</label><input id="contact_phone" name="contact_phone" value="'.$value('contact_phone').'"></div>'
+            .'<div class="field"><label for="city">Ciudad</label><input id="city" name="city" value="'.$value('city').'"></div>'
+            .'<div class="field"><label for="address">Dirección</label><input id="address" name="address" value="'.$value('address').'"></div>'
+            .'<div class="field"><label for="department">Departamento</label><input id="department" name="department" value="'.$value('department').'"></div>'
+            .select_field('status', 'Estado', '<option value="prospect"'.(($edit['status'] ?? '') === 'prospect' ? ' selected' : '').'>Prospecto</option><option value="active"'.(($edit['status'] ?? '') === 'active' ? ' selected' : '').'>Activo</option><option value="suspended"'.(($edit['status'] ?? '') === 'suspended' ? ' selected' : '').'>Suspendido</option><option value="ended"'.(($edit['status'] ?? '') === 'ended' ? ' selected' : '').'>Terminado</option>')
+            .'<p class="form-actions"><button type="submit">Guardar ficha</button></p></div></form>';
+    } elseif ($vista === 'expediente') {
+        $licenses = db()->prepare('SELECT plans.name AS plan_name, licenses.status, licenses.starts_on, licenses.ends_on, licenses.price_cents FROM licenses JOIN plans ON plans.id = licenses.plan_id WHERE licenses.customer_id = ? ORDER BY licenses.id DESC');
+        $licenses->execute([$id]);
+        $body = $notice.$nav.'<div class="card"><p class="form-title">Expediente</p><div class="detail-grid">'
+            .'<div class="detail-item"><span>Razón social</span><b>'.$value('legal_name').'</b></div>'
+            .'<div class="detail-item"><span>NIT</span><b>'.$value('tax_id').'</b></div>'
+            .'<div class="detail-item"><span>Estado</span><b>'.$value('status').'</b></div>'
+            .'<div class="detail-item"><span>Correo</span><b>'.$value('contact_email').'</b></div>'
+            .'<div class="detail-item"><span>Teléfono</span><b>'.$value('contact_phone').'</b></div>'
+            .'<div class="detail-item"><span>Ciudad</span><b>'.$value('city').'</b></div>'
+            .'</div></div><table><tr><th>Plan</th><th>Estado</th><th>Inicio</th><th>Fin</th><th>Precio</th></tr>';
+        $licenseRows = $licenses->fetchAll();
+        if ($licenseRows === []) {
+            $body .= '<tr><td colspan="5">Esta empresa todavía no tiene licencia registrada.</td></tr>';
+        }
+        foreach ($licenseRows as $license) {
+            $body .= '<tr><td>'.e((string) $license['plan_name']).'</td><td>'.e((string) $license['status']).'</td><td>'.e((string) ($license['starts_on'] ?? '')).'</td><td>'.e((string) ($license['ends_on'] ?? '')).'</td><td>'.e(money((int) $license['price_cents'])).'</td></tr>';
+        }
+        $body .= '</table>';
+    } elseif ($vista === 'historial') {
+        $logRows = [];
+        if (panel_has_column('customer_sync_log', 'customer_id')) {
+            $log = db()->prepare('SELECT direction, source_database, created_at FROM customer_sync_log WHERE customer_id = ? ORDER BY id DESC LIMIT 30');
+            $log->execute([$id]);
+            $logRows = $log->fetchAll();
+        }
+        $body = $notice.$nav.'<table><tr><th>Fecha</th><th>Movimiento</th><th>Origen</th></tr>';
+        if ($logRows === []) {
+            $body .= '<tr><td colspan="3">Todavía no hay movimientos de sincronización.</td></tr>';
+        }
+        foreach ($logRows as $entry) {
+            $body .= '<tr><td>'.e((string) $entry['created_at']).'</td><td>'.e((string) $entry['direction']).'</td><td>'.e((string) $entry['source_database']).'</td></tr>';
+        }
+        $body .= '</table>';
+    } elseif ($vista === 'integraciones') {
+        $body = $notice.$nav.'<div class="card"><p class="form-title">Integraciones API</p>'
+            .'<p>Las keys de plataforma se administran en APIs. Esta ficha muestra el enlace de origen.</p>'
+            .'<div class="detail-grid">'
+            .'<div class="detail-item"><span>Base</span><b>'.e((string) ($source['source_database'] ?? 'panel')).'</b></div>'
+            .'<div class="detail-item"><span>Tabla</span><b>'.e((string) ($source['source_table'] ?? '—')).'</b></div>'
+            .'<div class="detail-item"><span>Clave</span><b>'.e((string) ($source['source_key'] ?? '—')).'</b></div>'
+            .'</div><p><a class="dash-link" href="/index.php?p=apis">Abrir APIs</a></p></div>';
+    } else {
+        $body = $notice.$nav.'<div class="card"><p class="form-title">Resumen</p><div class="detail-grid">'
+            .'<div class="detail-item"><span>Razón social</span><b>'.$value('legal_name').'</b></div>'
+            .'<div class="detail-item"><span>Nombre comercial</span><b>'.$value('trade_name').'</b></div>'
+            .'<div class="detail-item"><span>NIT</span><b>'.$value('tax_id').'</b></div>'
+            .'<div class="detail-item"><span>Contacto</span><b>'.$value('contact_name').'</b></div>'
+            .'<div class="detail-item"><span>Correo</span><b>'.$value('contact_email').'</b></div>'
+            .'<div class="detail-item"><span>Teléfono</span><b>'.$value('contact_phone').'</b></div>'
+            .'<div class="detail-item"><span>Ciudad</span><b>'.$value('city').'</b></div>'
+            .'<div class="detail-item"><span>Dirección</span><b>'.$value('address').'</b></div>'
+            .'<div class="detail-item"><span>Departamento</span><b>'.$value('department').'</b></div>'
+            .'<div class="detail-item"><span>Estado</span><b>'.$value('status').'</b></div>'
+            .'<div class="detail-item"><span>Origen</span><b>'.e((string) ($source['source_database'] ?? 'panel')).'</b></div>'
+            .'</div></div>';
+    }
+    $body .= '<p><a class="dash-link" href="'.e(platform_url('/admin/companies')).'">Volver a Empresas</a></p>';
+    layout((string) ($edit['trade_name'] ?: $edit['legal_name']), $body, $user);
 }
 
 function page_licencias(array $user): void
@@ -524,7 +741,7 @@ function page_licencias(array $user): void
         .'<h2>Registro comercial</h2><form class="card" method="post"><input type="hidden" name="csrf" value="'.e(csrf_token()).'">'
         .'<div class="form-grid">'
         .'<p class="form-section">Asignación</p>'
-        .select_field('customer_id', 'Cliente', $customerOptions, true)
+        .select_field('customer_id', 'Empresa', $customerOptions, true)
         .select_field('plan_id', 'Plan', $planOptions, true)
         .select_field('status', 'Estado', '<option value="trial">Prueba</option><option value="active">Activa</option><option value="past_due">En mora</option><option value="suspended">Suspendida</option><option value="cancelled">Cancelada</option>')
         .'<p class="form-section">Vigencia y precio</p>'
@@ -534,7 +751,7 @@ function page_licencias(array $user): void
         .'<div class="field field-check"><label><input type="checkbox" name="white_label" value="1" style="width:auto"> Compró marca blanca</label></div>'
         .'<p class="form-actions"><button type="submit">Agregar licencia</button></p></div></form>';
     $rows = db()->query('SELECT customers.legal_name, plans.name AS plan_name, licenses.status, licenses.starts_on, licenses.ends_on, licenses.price_cents, licenses.white_label_purchased FROM licenses JOIN customers ON customers.id = licenses.customer_id JOIN plans ON plans.id = licenses.plan_id ORDER BY licenses.id DESC')->fetchAll();
-    $body .= '<table><tr><th>Cliente</th><th>Plan</th><th>Estado</th><th>Vigencia</th><th>Precio</th><th>Marca blanca</th></tr>';
+    $body .= '<table><tr><th>Empresa</th><th>Plan</th><th>Estado</th><th>Vigencia</th><th>Precio</th><th>Marca blanca</th></tr>';
     foreach ($rows as $row) {
         $body .= '<tr><td>'.e($row['legal_name']).'</td><td>'.e($row['plan_name']).'</td><td>'.e($row['status']).'</td><td>'.e($row['starts_on']).' — '.e((string) ($row['ends_on'] ?? 'abierta')).'</td><td>'.money((int) $row['price_cents']).'</td><td>'.((int) $row['white_label_purchased'] === 1 ? 'Sí' : 'No').'</td></tr>';
     }
@@ -581,11 +798,11 @@ function page_subdominios(array $user): void
             }
         }
     }
-    $products = db()->query('SELECT id, name FROM products ORDER BY name')->fetchAll();
+    $products = db()->query('SELECT id, code, name FROM products ORDER BY name')->fetchAll();
     $customers = db()->query('SELECT id, legal_name FROM customers ORDER BY legal_name')->fetchAll();
     $productOptions = '';
     foreach ($products as $product) {
-        $productOptions .= '<option value="'.$product['id'].'">'.e($product['name']).'</option>';
+        $productOptions .= '<option value="'.$product['id'].'">'.e(product_public_name((string) $product['code'], (string) $product['name'])).'</option>';
     }
     $customerOptions = '';
     foreach ($customers as $customer) {
@@ -596,15 +813,15 @@ function page_subdominios(array $user): void
         .'<p class="form-section">Asignación</p>'
         .field('label', 'Subdominio')
         .select_field('product_id', 'Producto', $productOptions, true)
-        .select_field('customer_id', 'Cliente', $customerOptions, true)
+        .select_field('customer_id', 'Empresa', $customerOptions, true)
         .'<p class="form-section">Presentación</p>'
         .select_field('presentation', 'Presentación', '<option value="product_name">Nombre del producto</option><option value="white_label">Marca blanca</option>')
         .field('brand_name', 'Nombre de marca', 'text', false)
         .'<p class="form-actions"><button type="submit">Reservar subdominio</button></p></div></form>';
-    $rows = db()->query('SELECT subdomains.label, subdomains.hostname, subdomains.presentation, subdomains.brand_name, products.name AS product_name, customers.legal_name FROM subdomains JOIN products ON products.id = subdomains.product_id JOIN customers ON customers.id = subdomains.customer_id ORDER BY subdomains.label')->fetchAll();
-    $body .= '<table><tr><th>Host</th><th>Producto</th><th>Cliente</th><th>Presentación</th><th>Marca</th></tr>';
+    $rows = db()->query('SELECT subdomains.label, subdomains.hostname, subdomains.presentation, subdomains.brand_name, products.code AS product_code, products.name AS product_name, customers.legal_name FROM subdomains JOIN products ON products.id = subdomains.product_id JOIN customers ON customers.id = subdomains.customer_id ORDER BY subdomains.label')->fetchAll();
+    $body .= '<table><tr><th>Host</th><th>Producto</th><th>Empresa</th><th>Presentación</th><th>Marca</th></tr>';
     foreach ($rows as $row) {
-        $body .= '<tr><td>'.e($row['hostname']).'</td><td>'.e($row['product_name']).'</td><td>'.e($row['legal_name']).'</td><td>'.e($row['presentation']).'</td><td>'.e($row['brand_name']).'</td></tr>';
+        $body .= '<tr><td>'.e($row['hostname']).'</td><td>'.e(product_public_name((string) $row['product_code'], (string) $row['product_name'])).'</td><td>'.e($row['legal_name']).'</td><td>'.e($row['presentation']).'</td><td>'.e($row['brand_name']).'</td></tr>';
     }
     $body .= '</table>';
     layout('Subdominios', $body, $user);
@@ -614,10 +831,13 @@ function page_personal(array $user): void
 {
     if (($user['role'] ?? '') !== 'superadmin') {
         http_response_code(403);
-        layout('Personal', '<p class="err">Solo un superadministrador puede gestionar el personal.</p>', $user);
+        layout('Usuarios', '<p class="err">Solo un superadministrador puede crear cuentas del panel.</p>', $user);
         return;
     }
     $roles = ['support' => 'Soporte', 'sales' => 'Ventas', 'superadmin' => 'Superadministrador'];
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+        redirect_url(platform_url('/admin/users'));
+    }
     $message = '';
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         csrf_check();
@@ -631,7 +851,7 @@ function page_personal(array $user): void
             try {
                 db()->prepare('INSERT INTO staff_users (name, email, password_hash, role, is_active, created_at, updated_at) VALUES (?, ?, ?, ?, 1, NOW(), NOW())')
                     ->execute([$name, $email, password_hash($password, PASSWORD_DEFAULT), $role]);
-                $message = '<p class="ok">Usuario creado. Ya puede ingresar con ese correo.</p>';
+                redirect_url(platform_url('/admin/users'));
             } catch (PDOException) {
                 $message = '<p class="err">Ese correo ya está registrado.</p>';
             }
@@ -652,28 +872,17 @@ function page_personal(array $user): void
         $body .= '<tr><td>'.e($row['name']).'</td><td>'.e($row['email']).'</td><td>'.e($roles[$row['role']] ?? $row['role']).'</td><td>'.((int) $row['is_active'] === 1 ? 'Activo' : 'Inactivo').'</td></tr>';
     }
     $body .= '</table>';
-    layout('Personal', $body, $user);
-}
-
-function page_link(array $user): void
-{
-    if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-        redirect('dashboard');
-    }
-    csrf_check();
-    $product = db()->prepare('SELECT id FROM products WHERE code = ?');
-    $product->execute([$_POST['product'] ?? '']);
-    $productId = $product->fetchColumn();
-    if ($productId) {
-        db()->prepare('INSERT IGNORE INTO source_links (product_id, source_database, source_table, source_key, created_at, updated_at) VALUES (?, ?, ?, ?, NOW(), NOW())')
-            ->execute([(int) $productId, $_POST['source_database'], $_POST['source_table'], (string) $_POST['source_key']]);
-    }
-    redirect('dashboard');
+    layout('Usuarios', $body, $user);
 }
 
 require __DIR__.'/landing.php';
 require __DIR__.'/help.php';
 require __DIR__.'/support.php';
+require_once __DIR__.'/installations.php';
+require __DIR__.'/sync.php';
+require __DIR__.'/apis.php';
+require __DIR__.'/zentra.php';
+require __DIR__.'/zentra-console.php';
 
 $https = (! empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off');
 session_set_cookie_params([
@@ -699,17 +908,48 @@ if ($page === 'login') {
     page_login();
     exit;
 }
+if ($page === 'sync-ficha') {
+    page_sync_ficha();
+}
+if ($page === 'api-solicitud') {
+    page_api_solicitud();
+}
+
+$uriPath = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
+if (str_starts_with($uriPath, '/livewire')) {
+    require_user();
+    $_GET['path'] = $uriPath;
+    page_zentra_frame();
+}
 
 $user = require_user();
+if ($page === 'zentra-frame') {
+    page_zentra_frame();
+}
 match ($page) {
     'dashboard' => page_dashboard($user),
+    'plataforma' => page_platform($user, (string) ($_GET['path'] ?? '/admin/dashboard')),
+    'resumen-comercial' => page_resumen_comercial($user),
     'productos' => page_productos($user),
     'planes' => page_planes($user),
     'clientes' => page_clientes($user),
+    'usuarios' => $_SERVER['REQUEST_METHOD'] === 'POST' ? page_personal($user) : redirect_url(platform_url('/admin/users')),
     'licencias' => page_licencias($user),
     'subdominios' => page_subdominios($user),
     'soporte' => page_soporte($user),
+    'zentra' => page_platform($user, (string) ($_GET['path'] ?? '/admin/dashboard')),
+    'empresas' => ((int) ($_GET['ficha'] ?? 0) > 0 || $_SERVER['REQUEST_METHOD'] === 'POST')
+        ? page_clientes($user)
+        : page_platform($user, zentra_console_path_for_page('empresas')),
+    'catalogos' => page_platform($user, zentra_console_path_for_page('catalogos')),
+    'comercial' => page_platform($user, zentra_console_path_for_page('comercial')),
+    'pagos' => page_platform($user, zentra_console_path_for_page('pagos')),
+    'apis' => page_apis($user),
+    'documentos' => page_platform($user, zentra_console_path_for_page('documentos')),
     'personal' => page_personal($user),
+    'arzen' => page_producto($user, 'arzen'),
+    'napoles' => page_producto($user, 'napoles'),
+    'forjatech' => page_producto($user, 'forjatech'),
     'enlace' => page_link($user),
     default => redirect('dashboard'),
 };

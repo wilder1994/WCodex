@@ -7,30 +7,29 @@ function panel_help_catalog(): array
     return [
         'dashboard' => [
             'title' => 'Cómo usar Inicio',
-            'intro' => 'Inicio resume el panel y muestra las empresas leídas en cada base de producto. No crea clientes ni publica sitios.',
+            'intro' => 'Inicio es el resumen del panel general de WCodex. Muestra la cartera, los planes y el estado comercial de las empresas.',
             'sections' => [
                 [
                     'title' => 'Orden de uso',
                     'steps' => [
-                        'Revise las cifras de Productos, Planes, Clientes, Licencias y Subdominios.',
-                        'Baje a Empresas en las bases de producto. Cada bloque es una instalación: Zentra, Arzen y Nápoles.',
-                        'Si una empresa aún no está enlazada, use Enlazar. El panel guarda solo el identificador en source_links.',
+                        'Revise las cifras de empresas activas, cartera y facturación.',
+                        'Use el menú lateral para entrar a Empresas, Planes, Comercial o Pagos.',
+                        'La flecha del borde izquierdo oculta o muestra el menú. El botón Ayuda sale por el borde derecho.',
                     ],
                 ],
                 [
-                    'title' => 'Qué muestra cada bloque',
+                    'title' => 'Qué muestra',
                     'steps' => [
-                        'Las tarjetas superiores cuentan filas del panel, no de las bases de producto.',
-                        'Id, Nombre, Correo y Ciudad se leen de la instalación. No se copian a Clientes.',
-                        'Enlazado significa que esa fila ya tiene puntero. Enlazar es texto café con ícono de cadena.',
+                        'El resumen junta la operación comercial del panel unificado.',
+                        'Empresas de Zentra, Arzen y Forjatech se administran en el módulo Empresas.',
+                        'Los clientes operativos de una empresa de seguridad se consultan dentro de esa empresa, no como ficha del panel.',
                     ],
                 ],
                 [
                     'title' => 'Restricciones',
                     'steps' => [
-                        'La lectura de producto es de solo consulta. Enlazar no modifica la empresa en Arzen, Nápoles o Zentra.',
-                        'Si una base no está disponible, el bloque lo indica y no ofrece Enlazar.',
-                        'No existe una sección de menú llamada Enlace. El enlace se hace desde esta vista.',
+                        'Inicio no crea empresas, licencias ni subdominios.',
+                        'Si una instalación no responde, el detalle queda en su propio módulo.',
                     ],
                 ],
             ],
@@ -50,7 +49,7 @@ function panel_help_catalog(): array
                 [
                     'title' => 'Campos',
                     'steps' => [
-                        'Código: identificador interno en minúsculas, de 2 a 32 caracteres. Use letras, números o guion. Ejemplos actuales: arzen, centra, forjatech.',
+                        'Código: identificador interno en minúsculas, de 2 a 32 caracteres. Use letras, números o guion. Ejemplos actuales: arzen, zentra, forjatech.',
                         'Nombre: nombre visible del producto en listados y formularios.',
                     ],
                 ],
@@ -66,7 +65,7 @@ function panel_help_catalog(): array
         ],
         'planes' => [
             'title' => 'Cómo usar Planes',
-            'intro' => 'Un plan define precio, duración y ciclo de cobro de un producto. Las licencias se apoyan en estos planes.',
+            'intro' => 'Planes es un solo módulo. Arriba está el catálogo comercial de plataforma. Debajo, Planes para licencias, que se asignan en Licencias.',
             'sections' => [
                 [
                     'title' => 'Orden de uso',
@@ -98,16 +97,16 @@ function panel_help_catalog(): array
                 ],
             ],
         ],
-        'clientes' => [
-            'title' => 'Cómo usar Clientes',
-            'intro' => 'Clientes guarda la ficha comercial del panel. No reemplaza la empresa que vive dentro de Arzen, Zentra o Forjatech.',
+        'empresas' => [
+            'title' => 'Cómo usar Empresas',
+            'intro' => 'Empresas reúne en una sola grilla las compañías contratadas de Zentra, Arzen y Forjatech. Gestionar abre el resumen, el perfil y el expediente de cada una.',
             'sections' => [
                 [
                     'title' => 'Orden de uso',
                     'steps' => [
-                        'Cree el cliente antes de una licencia o un subdominio.',
-                        'Complete Empresa y Contacto, elija Estado y pulse Agregar cliente.',
-                        'Use la tabla para confirmar razón social, contacto, correo, ciudad y estado.',
+                        'Cree la empresa antes de una licencia o un subdominio.',
+                        'Use Crear empresa para el alta. En cada fila, Gestionar abre la ficha completa.',
+                        'Al guardar una ficha enlazada, el producto queda con los mismos datos.',
                     ],
                 ],
                 [
@@ -124,8 +123,9 @@ function panel_help_catalog(): array
                     'title' => 'Restricciones',
                     'steps' => [
                         'El correo se guarda en minúsculas.',
-                        'Esta vista no edita clientes existentes.',
-                        'Enlazar una empresa de producto en Inicio no crea automáticamente este cliente.',
+                        'La grilla muestra en la misma tabla a SJ Seguridad, Arzen, Forjatech y las fichas del panel.',
+                        'Soporte, en la ficha de una empresa de seguridad, entra al panel de esa empresa.',
+                        'Al guardar el perfil, la ficha enlazada del producto queda con los mismos datos.',
                     ],
                 ],
             ],
@@ -137,10 +137,10 @@ function panel_help_catalog(): array
                 [
                     'title' => 'Orden de uso',
                     'steps' => [
-                        'Cree producto, plan y cliente antes de registrar una licencia comercial.',
+                        'Cree producto, plan y empresa antes de registrar una licencia comercial.',
                         'Revise la tabla de talleres. Si Forjatech no responde, el aviso aparece en esa tabla.',
                         'Para un taller nuevo use Nueva marca blanca: subdominio, datos del taller, vigencia y administrador.',
-                        'Para el contrato del panel use Registro comercial: cliente, plan, estado, fechas, precio y marca blanca.',
+                        'Para el contrato del panel use Registro comercial: empresa, plan, estado, fechas, precio y marca blanca.',
                     ],
                 ],
                 [
@@ -156,11 +156,11 @@ function panel_help_catalog(): array
                 [
                     'title' => 'Campos del registro comercial',
                     'steps' => [
-                        'Cliente y Plan: deben existir de antemano. El plan debe ser del producto contratado.',
+                        'Empresa y Plan: deben existir de antemano. El plan debe ser del producto contratado.',
                         'Estado: Prueba, Activa, En mora, Suspendida o Cancelada.',
                         'Inicio y Fin: vigencia comercial. Fin puede quedar vacío.',
-                        'Precio pactado COP: valor acordado con el cliente.',
-                        'Compró marca blanca: márquelo solo si el cliente pagó marca propia.',
+                        'Precio pactado COP: valor acordado con la empresa.',
+                        'Compró marca blanca: márquelo solo si la empresa pagó marca propia.',
                     ],
                 ],
                 [
@@ -175,13 +175,13 @@ function panel_help_catalog(): array
         ],
         'subdominios' => [
             'title' => 'Cómo usar Subdominios',
-            'intro' => 'Subdominios reserva el nombre público de un cliente. Hoy esa reserva solo guarda una fila en el panel.',
+            'intro' => 'Subdominios reserva el nombre público de una empresa. Hoy esa reserva solo guarda una fila en el panel.',
             'sections' => [
                 [
                     'title' => 'Orden de uso',
                     'steps' => [
-                        'Cree producto y cliente antes de reservar.',
-                        'En Asignación escriba el Subdominio y elija Producto y Cliente.',
+                        'Cree producto y empresa antes de reservar.',
+                        'En Asignación escriba el Subdominio y elija Producto y Empresa.',
                         'En Presentación elija Nombre del producto o Marca blanca. Si es marca blanca, complete Nombre de marca.',
                         'Pulse Reservar subdominio y confirme el host en la tabla.',
                     ],
@@ -191,8 +191,8 @@ function panel_help_catalog(): array
                     'steps' => [
                         'Subdominio: etiqueta en minúsculas. Puede llevar números y guiones. No puede empezar ni terminar en guion.',
                         'Producto: define el host. Forjatech usa {label}.forjatech.wcodex.cloud. Los demás usan {label}.wcodex.cloud.',
-                        'Cliente: empresa comercial dueña de la reserva.',
-                        'Presentación: product_name muestra el nombre del producto. white_label muestra la marca del cliente.',
+                        'Empresa: compañía comercial dueña de la reserva.',
+                        'Presentación: product_name muestra el nombre del producto. white_label muestra la marca de la empresa.',
                         'Nombre de marca: obligatorio en la práctica cuando la presentación es marca blanca.',
                     ],
                 ],
@@ -220,7 +220,7 @@ function panel_help_catalog(): array
                     'steps' => [
                         'Primero complete el panel: slugs prohibidos y una asignación que una subdominio, licencia e instalación.',
                         'Soporte ya lee los subdominios reservados. Falta unir cada reserva con la instalación real.',
-                        'Configure el SSO de Arzen y Nápoles y pruébelo antes de publicar hosts nuevos.',
+                        'Configure el SSO de Arzen, Nápoles y Forjatech y pruébelo antes de publicar hosts nuevos.',
                         'Separe los dos caminos: sitio CloudPanel nuevo para una instalación Arzen; comodín solo para *.forjatech.wcodex.cloud.',
                         'Para Forjatech: wildcard DNS, vhost que acepte esos hosts, y certbot con desafío DNS-01.',
                         'Para una instalación Arzen: API o clpctl de CloudPanel, registro DNS del slug y certificado por host.',
@@ -232,17 +232,17 @@ function panel_help_catalog(): array
         ],
         'soporte' => [
             'title' => 'Cómo usar Soporte',
-            'intro' => 'Soporte lista los subdominios reservados, ajusta licencia cuando el producto lo permite y entra a Arzen con una sesión firmada.',
+            'intro' => 'Soporte lista los subdominios reservados, ajusta licencia cuando el producto lo permite y entra a Arzen, Nápoles o Forjatech con una sesión firmada.',
             'sections' => [
                 [
                     'title' => 'Orden de uso',
                     'steps' => [
                         'Abra Soporte. Solo un superadministrador ve este módulo.',
                         'El listado muestra cada subdominio reservado en la tabla.',
-                        'Revise instalación, producto, host, cliente, licencia y marca blanca.',
+                        'Revise instalación, producto, host, empresa, licencia y marca blanca.',
                         'Pulse Abrir en la fila. Eso entra al detalle; todavía no inicia la sesión en el producto.',
                         'Si falta el secreto SSO, la ruta /soporte/acceso o el host no responde, el detalle indica qué falta.',
-                        'En una instalación Arzen disponible y con SSO completo, pulse Ingresar como soporte para abrir el SSO.',
+                        'En Arzen, Nápoles o Forjatech, si el SSO está completo, pulse Ingresar como soporte para abrir la sesión.',
                         'Al terminar, use Volver a WCodex dentro de la instalación.',
                     ],
                 ],
@@ -257,24 +257,24 @@ function panel_help_catalog(): array
                 [
                     'title' => 'Restricciones',
                     'steps' => [
-                        'Soporte y Personal no aparecen para roles que no son superadmin.',
-                        'El ingreso automático está habilitado solo para instalaciones Arzen.',
+                        'Soporte y el alta de cuentas del panel no aparecen para roles que no son superadmin.',
+                        'El ingreso automático está habilitado para Arzen, Nápoles y Forjatech.',
                         'El token dura 90 segundos, se usa una vez y exige que el host coincida con la instalación.',
                         'Abrir no crea el subdominio ni el certificado. Si el host no está publicado, el SSO no puede completar el ingreso.',
                     ],
                 ],
             ],
         ],
-        'personal' => [
-            'title' => 'Cómo usar Personal',
-            'intro' => 'Personal crea las cuentas del panel. No crea usuarios dentro de Arzen, Zentra o Forjatech.',
+        'usuarios' => [
+            'title' => 'Cómo usar Usuarios',
+            'intro' => 'Usuarios es un solo módulo. Arriba están las cuentas de las empresas. Debajo, Acceso al panel, con las cuentas que entran a WCodex.',
             'sections' => [
                 [
                     'title' => 'Orden de uso',
                     'steps' => [
-                        'Entre como superadministrador. Los demás roles no ven este módulo.',
-                        'Complete Nombre, Correo, Clave y Rol.',
-                        'Pulse Crear usuario y confirme la fila en la tabla.',
+                        'El listado de arriba busca, crea y edita usuarios de las empresas del producto.',
+                        'Solo un superadministrador ve Acceso al panel, debajo de ese listado.',
+                        'Complete Nombre, Correo, Clave y Rol, y pulse Crear usuario del panel.',
                         'Entregue el correo y la clave por un canal seguro. La persona ingresa en el login del panel.',
                     ],
                 ],
@@ -290,10 +290,115 @@ function panel_help_catalog(): array
                 [
                     'title' => 'Restricciones',
                     'steps' => [
-                        'Solo un superadministrador puede abrir Personal y crear usuarios.',
+                        'Solo un superadministrador puede crear cuentas de acceso al panel.',
                         'Soporte del panel no es el usuario oculto de una instalación Arzen.',
-                        'Esta vista no desactiva ni edita cuentas existentes.',
+                        'Acceso al panel no desactiva ni edita cuentas existentes.',
                         'Si el correo ya existe, el panel rechaza el alta.',
+                    ],
+                ],
+            ],
+        ],
+        'comercial' => [
+            'title' => 'Cómo usar Comercial',
+            'intro' => 'Comercial arma la propuesta, la cotización y la presentación comercial.',
+            'sections' => [
+                [
+                    'title' => 'Orden de uso',
+                    'steps' => [
+                        'Abra Propuesta comercial para el PDF con los planes.',
+                        'Abra Cotización para un plan personalizado y su total.',
+                        'Abra Presentación comercial para el PowerPoint.',
+                    ],
+                ],
+                [
+                    'title' => 'Restricciones',
+                    'steps' => [
+                        'Comercial no registra pagos. El cobro está en Pagos.',
+                        'Los precios salen del catálogo de Planes.',
+                    ],
+                ],
+            ],
+        ],
+        'pagos' => [
+            'title' => 'Cómo usar Pagos',
+            'intro' => 'Pagos reúne los expedientes y el registro de cobros de las empresas.',
+            'sections' => [
+                [
+                    'title' => 'Orden de uso',
+                    'steps' => [
+                        'Abra el expediente de la empresa.',
+                        'Confirme que la aceptación contractual esté completa antes de registrar un pago.',
+                        'Registre la consignación con referencia y soporte.',
+                    ],
+                ],
+                [
+                    'title' => 'Restricciones',
+                    'steps' => [
+                        'Un pago no se registra si el expediente contractual está incompleto.',
+                        'El precio pactado de una empresa no cambia con el catálogo.',
+                    ],
+                ],
+            ],
+        ],
+        'apis' => [
+            'title' => 'Cómo usar APIs',
+            'intro' => 'APIs administra las llaves de integración de cada empresa. La solicitud nace en el producto y la entrega se hace desde WCodex.',
+            'sections' => [
+                [
+                    'title' => 'Orden de uso',
+                    'steps' => [
+                        'Revise las solicitudes pendientes de cada empresa.',
+                        'Cree la llave con los permisos pedidos.',
+                        'Entregue la llave por el mismo canal de la solicitud.',
+                    ],
+                ],
+                [
+                    'title' => 'Restricciones',
+                    'steps' => [
+                        'Una llave revocada deja de autenticar.',
+                        'El corte de servicio bloquea la API aunque la llave siga existiendo.',
+                    ],
+                ],
+            ],
+        ],
+        'documentos' => [
+            'title' => 'Cómo usar Documentos',
+            'intro' => 'Documentos guarda el corpus legal, las versiones y los expedientes de aceptación.',
+            'sections' => [
+                [
+                    'title' => 'Orden de uso',
+                    'steps' => [
+                        'Revise el documento y su versión vigente.',
+                        'Publique una versión nueva cuando el texto cambie.',
+                        'El expediente de la empresa muestra qué aceptó y cuándo.',
+                    ],
+                ],
+                [
+                    'title' => 'Restricciones',
+                    'steps' => [
+                        'Una versión publicada no se reescribe. El cambio sale en una versión nueva.',
+                        'Pagos usa el expediente contractual de esta misma documentación.',
+                    ],
+                ],
+            ],
+        ],
+        'ajustes' => [
+            'title' => 'Cómo usar Ajustes',
+            'intro' => 'Ajustes concentra la configuración del panel de plataforma.',
+            'sections' => [
+                [
+                    'title' => 'Orden de uso',
+                    'steps' => [
+                        'Abra Ajustes y revise cada bloque de configuración.',
+                        'Guarde solo el bloque que cambió.',
+                        'Las cuentas que entran a WCodex se crean en Usuarios, en Acceso al panel.',
+                    ],
+                ],
+                [
+                    'title' => 'Restricciones',
+                    'steps' => [
+                        'Ajustes no reemplaza la ficha de una empresa.',
+                        'Un cambio de catálogo de planes se hace en Planes, no aquí.',
                     ],
                 ],
             ],
@@ -301,25 +406,98 @@ function panel_help_catalog(): array
     ];
 }
 
+function panel_help_page(string $here, string $platformPath = ''): string
+{
+    if ($here === 'personal') {
+        return 'usuarios';
+    }
+    if ($here === 'catalogos') {
+        return 'planes';
+    }
+    if (str_starts_with($platformPath, '/company')) {
+        return '';
+    }
+    if (str_starts_with($platformPath, '/admin/companies')) {
+        return 'empresas';
+    }
+    if (str_starts_with($platformPath, '/admin/pricing')) {
+        return 'planes';
+    }
+    if (str_starts_with($platformPath, '/admin/comercial')) {
+        return 'comercial';
+    }
+    if (str_starts_with($platformPath, '/admin/documents/expedientes') || str_starts_with($platformPath, '/billing')) {
+        return 'pagos';
+    }
+    if (str_starts_with($platformPath, '/admin/documents')) {
+        return 'documentos';
+    }
+    if (str_starts_with($platformPath, '/admin/users')) {
+        return 'usuarios';
+    }
+    if (str_starts_with($platformPath, '/admin/settings')) {
+        return 'ajustes';
+    }
+    if ($here === 'dashboard' || $here === 'plataforma' || $here === 'zentra' || $platformPath === '/admin/dashboard' || $platformPath === '/admin') {
+        return 'dashboard';
+    }
+
+    return $here;
+}
+
 function panel_help_for(string $page): ?array
 {
     $catalog = panel_help_catalog();
+    $page = panel_help_page($page);
 
     return $catalog[$page] ?? null;
 }
 
+function panel_help_css(): string
+{
+    return '<style id="wcodex-help">'
+        .'.help-edge{position:fixed;top:50%;right:0;z-index:76;transform:translateY(-50%);display:flex;align-items:center;justify-content:center;width:28px;min-height:92px;margin:0;padding:10px 0;border:1px solid #e4ddd2;border-right:0;border-radius:8px 0 0 8px;background:#8a6232;color:#fff;cursor:pointer;box-shadow:-2px 0 8px rgba(28,25,21,.16);font:12px/1 sans-serif;letter-spacing:.08em;writing-mode:vertical-rl;text-orientation:mixed}'
+        .'.help-edge:focus{outline:2px solid #1c1915;outline-offset:2px}'
+        .'.help-drawer{position:fixed;inset:0;z-index:80}'
+        .'.help-drawer[hidden]{display:none}'
+        .'.help-drawer__backdrop{position:absolute;inset:0;background:rgba(28,25,21,.35)}'
+        .'.help-drawer__panel{position:absolute;top:0;right:0;bottom:0;width:min(28rem,100vw);display:flex;flex-direction:column;background:#f6f3ee!important;color:#1c1915!important;border-left:1px solid #e4ddd2;box-shadow:-12px 0 28px rgba(28,25,21,.16)}'
+        .'.help-drawer__panel h2,.help-drawer__panel h3,.help-drawer__panel p,.help-drawer__panel li,.help-drawer__panel button{color:#1c1915!important}'
+        .'.help-drawer__eyebrow,.help-drawer__body h3{color:#6d645b!important}'
+        .'.help-drawer__header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:12px 14px;border-bottom:1px solid #e4ddd2;background:#fff}'
+        .'.help-drawer__eyebrow{margin:0 0 2px;font:11px/1.2 sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#6d645b}'
+        .'.help-drawer__header h2{margin:0;font:16px/1.25 Georgia,serif;color:#1c1915}'
+        .'.help-drawer__close{background:none;border:1px solid #e4ddd2;color:#1c1915;padding:4px 8px;min-height:28px;cursor:pointer}'
+        .'.help-drawer__body{flex:1 1 auto;overflow:auto;padding:12px 14px 20px;font:13px/1.4 sans-serif;color:#1c1915}'
+        .'.help-drawer__body h3{margin:12px 0 6px;font:11px/1.2 sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#6d645b}'
+        .'.help-drawer__body p,.help-drawer__body li{margin:0 0 6px}'
+        .'.help-drawer__body ol{margin:0;padding-left:18px}'
+        .'body.help-lock{overflow:hidden}'
+        .'</style>';
+}
+
 function panel_help_trigger(array $help): string
 {
-    return '<button type="button" class="help-trigger" data-help-open aria-expanded="false" aria-controls="panel-help" title="Ayuda">'
-        .'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 2-3 4"/><path d="M12 17h.01"/></svg>'
-        .'<span>Ayuda</span></button>';
+    unset($help);
+
+    return '<button type="button" class="help-edge" data-help-open aria-expanded="false" aria-controls="panel-help" title="Ayuda">Ayuda</button>';
+}
+
+function panel_help_chrome(string $here, string $platformPath = ''): string
+{
+    $help = panel_help_catalog()[panel_help_page($here, $platformPath)] ?? null;
+    if ($help === null) {
+        return '';
+    }
+
+    return panel_help_css().panel_help_trigger($help).panel_help_drawer($help);
 }
 
 function panel_help_drawer(array $help): string
 {
     $html = '<div id="panel-help" class="help-drawer" hidden>'
         .'<div class="help-drawer__backdrop" data-help-close></div>'
-        .'<aside class="help-drawer__panel" role="dialog" aria-modal="true" aria-labelledby="panel-help-title">'
+        .'<div class="help-drawer__panel" role="dialog" aria-modal="true" aria-labelledby="panel-help-title">'
         .'<header class="help-drawer__header"><div><p class="help-drawer__eyebrow">Ayuda</p>'
         .'<h2 id="panel-help-title">'.e($help['title']).'</h2></div>'
         .'<button type="button" class="help-drawer__close" data-help-close aria-label="Cerrar ayuda">Cerrar</button></header>'
@@ -331,7 +509,7 @@ function panel_help_drawer(array $help): string
         }
         $html .= '</ol>';
     }
-    $html .= '</div></aside></div>'
+    $html .= '</div></div></div>'
         .'<script>(function(){var d=document.getElementById("panel-help");if(!d)return;var o=document.querySelector("[data-help-open]");function setOpen(v){d.hidden=!v;document.body.classList.toggle("help-lock",v);if(o)o.setAttribute("aria-expanded",v?"true":"false");if(v){var c=d.querySelector(".help-drawer__close");if(c)c.focus();}}if(o)o.addEventListener("click",function(){setOpen(true);});d.querySelectorAll("[data-help-close]").forEach(function(b){b.addEventListener("click",function(){setOpen(false);});});document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!d.hidden)setOpen(false);});})();</script>';
 
     return $html;

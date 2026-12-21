@@ -25,11 +25,6 @@ function installation_known_profiles(): array
             'url' => rtrim(env_value('ZENTRA_URL') ?: 'http://zentra.test', '/'),
             'database' => env_value('ZENTRA_DATABASE') ?: 'zentra',
         ],
-        'centra' => [
-            'host' => env_value('ZENTRA_HOST') ?: 'zentra.test',
-            'url' => rtrim(env_value('ZENTRA_URL') ?: 'http://zentra.test', '/'),
-            'database' => env_value('ZENTRA_DATABASE') ?: 'zentra',
-        ],
         'forjatech' => [
             'host' => env_value('FORJATECH_HOST') ?: 'forjatech.test',
             'url' => rtrim(env_value('FORJATECH_URL') ?: 'http://forjatech.test', '/'),
@@ -42,10 +37,20 @@ function installation_kind_for_product(string $productCode): string
 {
     return match ($productCode) {
         'arzen' => 'arzen',
-        'centra' => 'zentra',
+        'zentra', 'centra' => 'zentra',
         'forjatech' => 'forjatech',
         default => $productCode,
     };
+}
+
+function product_public_code(string $code): string
+{
+    return $code === 'centra' ? 'zentra' : $code;
+}
+
+function product_public_name(string $code, string $name): string
+{
+    return $code === 'centra' ? 'Zentra' : $name;
 }
 
 function installation_from_row(array $row): array
@@ -76,13 +81,13 @@ function installation_from_row(array $row): array
         'id' => (string) $row['id'],
         'label' => $label,
         'hostname' => $hostname,
-        'product' => (string) $row['product_name'],
+        'product' => product_public_name($productCode, (string) $row['product_name']),
         'title' => $title,
         'host' => $host,
         'url' => $url,
         'database' => $database,
         'kind' => $kind,
-        'sso' => $kind === 'arzen',
+        'sso' => $kind === 'arzen' || $kind === 'forjatech',
         'customer_name' => $customer,
     ];
 }
@@ -145,6 +150,13 @@ function installation_brand_names(): array
     return $names;
 }
 
+function product_reader(): PDO
+{
+    $reader = function_exists('read_db') ? read_db() : null;
+
+    return $reader instanceof PDO ? $reader : product_pdo();
+}
+
 function product_pdo(): PDO
 {
     static $pdo = null;
@@ -167,7 +179,7 @@ function product_pdo(): PDO
 
 function database_exists(string $database): bool
 {
-    $statement = product_pdo()->prepare('SELECT SCHEMA_NAME FROM information_schema.SCHEMATA WHERE SCHEMA_NAME = ?');
+    $statement = product_reader()->prepare('SELECT SCHEMA_NAME FROM information_schema.SCHEMATA WHERE SCHEMA_NAME = ?');
     $statement->execute([$database]);
 
     return (bool) $statement->fetchColumn();
@@ -175,7 +187,7 @@ function database_exists(string $database): bool
 
 function table_exists(string $database, string $table): bool
 {
-    $statement = product_pdo()->prepare('SELECT TABLE_NAME FROM information_schema.TABLES WHERE TABLE_SCHEMA = ? AND TABLE_NAME = ?');
+    $statement = product_reader()->prepare('SELECT TABLE_NAME FROM information_schema.TABLES WHERE TABLE_SCHEMA = ? AND TABLE_NAME = ?');
     $statement->execute([$database, $table]);
 
     return (bool) $statement->fetchColumn();

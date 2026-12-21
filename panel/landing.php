@@ -17,7 +17,7 @@ function page_landing(): void
             'text' => 'El taller de armería: órdenes, clientes y la licencia del taller en un solo lugar.',
             'image' => '/media/wcodex-hero-armory.jpg',
         ],
-        'centra' => [
+        'zentra' => [
             'title' => 'Zentra',
             'text' => 'Supervisión de campo, accesos y observatorio para la empresa de seguridad.',
             'image' => '/media/wcodex-hero-supervision.jpg',
