@@ -1,0 +1,4 @@
+panel/.env
+.env
+.env.*
+!.env.example
