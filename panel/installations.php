@@ -2,61 +2,147 @@
 
 declare(strict_types=1);
 
-function installations_catalog(): array
+function installation_safe_name(string $name): string
+{
+    return preg_match('/^[A-Za-z0-9_]+$/', $name) === 1 ? $name : '';
+}
+
+function installation_known_profiles(): array
 {
     return [
-        [
-            'id' => 'arzen',
-            'product' => 'Arzen',
-            'title' => 'Arzen',
+        'arzen' => [
             'host' => env_value('ARZEN_HOST') ?: 'arzen.test',
             'url' => rtrim(env_value('ARZEN_URL') ?: 'http://arzen.test', '/'),
             'database' => env_value('ARZEN_DATABASE') ?: 'arzen',
-            'kind' => 'arzen',
-            'sso' => true,
         ],
-        [
-            'id' => 'napoles',
-            'product' => 'Arzen',
-            'title' => 'Nápoles',
-            'host' => env_value('NAPOLES_HOST') ?: 'napoles.wcodex.cloud',
-            'url' => rtrim(env_value('NAPOLES_URL') ?: 'https://napoles.wcodex.cloud', '/'),
+        'napoles' => [
+            'host' => env_value('NAPOLES_HOST') ?: 'napoles.test',
+            'url' => rtrim(env_value('NAPOLES_URL') ?: 'http://napoles.test', '/'),
             'database' => env_value('NAPOLES_DATABASE') ?: 'napoles',
-            'kind' => 'arzen',
-            'sso' => true,
         ],
-        [
-            'id' => 'centra',
-            'product' => 'Centra',
-            'title' => 'Zentra',
+        'zentra' => [
             'host' => env_value('ZENTRA_HOST') ?: 'zentra.test',
             'url' => rtrim(env_value('ZENTRA_URL') ?: 'http://zentra.test', '/'),
             'database' => env_value('ZENTRA_DATABASE') ?: 'zentra',
-            'kind' => 'zentra',
-            'sso' => false,
         ],
-        [
-            'id' => 'forjatech',
-            'product' => 'Forjatech',
-            'title' => 'Forjatech',
+        'centra' => [
+            'host' => env_value('ZENTRA_HOST') ?: 'zentra.test',
+            'url' => rtrim(env_value('ZENTRA_URL') ?: 'http://zentra.test', '/'),
+            'database' => env_value('ZENTRA_DATABASE') ?: 'zentra',
+        ],
+        'forjatech' => [
             'host' => env_value('FORJATECH_HOST') ?: 'forjatech.test',
             'url' => rtrim(env_value('FORJATECH_URL') ?: 'http://forjatech.test', '/'),
             'database' => env_value('FORJATECH_DATABASE') ?: 'forjatech',
-            'kind' => 'forjatech',
-            'sso' => false,
         ],
     ];
 }
 
+function installation_kind_for_product(string $productCode): string
+{
+    return match ($productCode) {
+        'arzen' => 'arzen',
+        'centra' => 'zentra',
+        'forjatech' => 'forjatech',
+        default => $productCode,
+    };
+}
+
+function installation_from_row(array $row): array
+{
+    $label = strtolower(trim((string) $row['label']));
+    $hostname = strtolower(trim((string) $row['hostname']));
+    $productCode = strtolower(trim((string) $row['product_code']));
+    $kind = installation_kind_for_product($productCode);
+    $profiles = installation_known_profiles();
+    $profile = $profiles[$label] ?? null;
+
+    if (is_array($profile)) {
+        $url = $profile['url'];
+        $host = (string) (parse_url($url, PHP_URL_HOST) ?: $profile['host']);
+        $database = installation_safe_name((string) $profile['database']);
+    } else {
+        $scheme = env_value('APP_ENV') === 'local' ? 'http' : 'https';
+        $host = $hostname !== '' ? $hostname : $label;
+        $url = $scheme.'://'.$host;
+        $database = installation_safe_name($label);
+    }
+
+    $brand = trim((string) ($row['brand_name'] ?? ''));
+    $customer = trim((string) ($row['customer_name'] ?? ''));
+    $title = $brand !== '' ? $brand : ($customer !== '' ? $customer : $label);
+
+    return [
+        'id' => (string) $row['id'],
+        'label' => $label,
+        'hostname' => $hostname,
+        'product' => (string) $row['product_name'],
+        'title' => $title,
+        'host' => $host,
+        'url' => $url,
+        'database' => $database,
+        'kind' => $kind,
+        'sso' => $kind === 'arzen',
+        'customer_name' => $customer,
+    ];
+}
+
+function installation_rows(): array
+{
+    return db()->query(
+        'SELECT subdomains.id, subdomains.label, subdomains.hostname, subdomains.presentation, subdomains.brand_name, subdomains.is_active,
+                products.code AS product_code, products.name AS product_name,
+                customers.legal_name AS customer_name
+         FROM subdomains
+         INNER JOIN products ON products.id = subdomains.product_id
+         INNER JOIN customers ON customers.id = subdomains.customer_id
+         ORDER BY subdomains.label, subdomains.id'
+    )->fetchAll();
+}
+
+function installations_catalog(): array
+{
+    $installations = [];
+    foreach (installation_rows() as $row) {
+        $installations[] = installation_from_row($row);
+    }
+
+    return $installations;
+}
+
 function installation_by_id(string $id): ?array
 {
+    if (preg_match('/^[1-9][0-9]*$/', $id) !== 1) {
+        return null;
+    }
+
+    $statement = db()->prepare(
+        'SELECT subdomains.id, subdomains.label, subdomains.hostname, subdomains.presentation, subdomains.brand_name, subdomains.is_active,
+                products.code AS product_code, products.name AS product_name,
+                customers.legal_name AS customer_name
+         FROM subdomains
+         INNER JOIN products ON products.id = subdomains.product_id
+         INNER JOIN customers ON customers.id = subdomains.customer_id
+         WHERE subdomains.id = ?
+         LIMIT 1'
+    );
+    $statement->execute([(int) $id]);
+    $row = $statement->fetch();
+
+    return $row ? installation_from_row($row) : null;
+}
+
+function installation_brand_names(): array
+{
+    $names = [];
     foreach (installations_catalog() as $installation) {
-        if ($installation['id'] === $id) {
-            return $installation;
+        $title = trim((string) $installation['title']);
+        if ($title !== '') {
+            $names[] = $title;
         }
     }
 
-    return null;
+    return $names;
 }
 
 function product_pdo(): PDO
@@ -113,8 +199,8 @@ function installation_snapshot(array $installation): array
         'license' => null,
     ];
 
-    if (! database_exists($installation['database'])) {
-        $snapshot['error'] = 'La base '.$installation['database'].' no está disponible.';
+    if ($installation['database'] === '' || ! database_exists($installation['database'])) {
+        $snapshot['error'] = 'La base '.($installation['database'] !== '' ? $installation['database'] : 'de la instalación').' no está disponible.';
 
         return $snapshot;
     }

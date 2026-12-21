@@ -63,9 +63,9 @@ function page_landing(): void
     echo '<style>
       :root{--ink:#f6f1e8;--gold:#d7a15a;--line:rgba(255,255,255,.16)}
       *{box-sizing:border-box} body{margin:0;color:var(--ink);background:#120e0b;font:17px/1.5 Georgia,serif}
-      body{padding-bottom:96px}
+      body{padding-bottom:36px}
       a{color:inherit} header{position:absolute;z-index:3;inset:0 0 auto 0;display:flex;justify-content:space-between;align-items:center;padding:16px 7vw}
-      .mark{letter-spacing:.22em;font-weight:700;text-decoration:none}
+      .mark{letter-spacing:.04em;font-weight:700;text-decoration:none}
       .enter{background:var(--gold);color:#1b130c;text-decoration:none;padding:10px 16px;border-radius:999px;font:14px/1 sans-serif}
       .stage{position:relative;height:50vh;min-height:300px;overflow:hidden;background:#120e0b}
       .slide{position:absolute;inset:0;opacity:0;transition:opacity .6s ease}
@@ -89,21 +89,21 @@ function page_landing(): void
       .plans{margin:0;scroll-margin-top:16px} .plans h2{font-size:20px} .plans ul{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:8px}
       .plans li{display:flex;flex-direction:column;gap:2px;padding:8px 10px;border:1px solid var(--line);background:#1c1612;font-size:14px}
       .plans li span{color:#d9cbb8} .empty{color:#d9cbb8;margin:8px 0 0;font-size:14px}
-      .dock{position:fixed;z-index:6;left:0;right:0;bottom:0;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:12px 7vw;background:#0c0907;border-top:2px solid var(--gold)}
-      .dock b{letter-spacing:.32em;color:var(--gold);font-size:18px} .dock span{font:13px/1 sans-serif;letter-spacing:.16em;text-transform:uppercase}
-      @media (max-width:720px){.plan-row{grid-template-columns:1fr}.dock{flex-direction:column;align-items:flex-start;gap:4px}}
+      .dock{position:fixed;z-index:6;left:0;right:0;bottom:0;min-height:36px;display:flex;justify-content:center;align-items:center;padding:8px 7vw;background:#0c0907;border-top:2px solid var(--gold);white-space:nowrap}
+      .dock span{font:13px/1.2 sans-serif;letter-spacing:.08em;color:var(--gold)}
+      @media (max-width:720px){.plan-row{grid-template-columns:1fr}}
       @media (prefers-reduced-motion:reduce){.slide{transition:none}}
     </style></head><body>';
     $panel = $signedIn ? '/index.php?p=dashboard' : '/index.php?p=login';
     $panelLabel = $signedIn ? 'Ir al panel' : 'Ingresar';
-    echo '<header><a class="mark" href="/">WCODEX</a><a class="enter" href="'.$panel.'">'.$panelLabel.'</a></header>';
+    echo '<header><a class="mark" href="/">WCodex</a><a class="enter" href="'.$panel.'">'.$panelLabel.'</a></header>';
     echo '<section class="stage" aria-roledescription="carrusel" aria-label="WCodex">';
     echo '<article class="slide on"><video autoplay muted loop playsinline poster="/media/wcodex-hero-software.jpg"><source src="/media/wcodex-hero.mp4" type="video/mp4"></video><div class="veil"></div><div class="copy"><p class="kicker">Desarrollo de software</p><h1>Software para operar la empresa.</h1><p>WCodex diseña productos que una empresa usa todos los días: supervisión, taller y la marca de cada cliente.</p></div></article>';
     echo '<article class="slide"><img src="/media/wcodex-hero-supervision.jpg" alt=""><div class="veil"></div><div class="copy"><p class="kicker">Zentra</p><h1>Supervisión, accesos y observatorio.</h1><p>La operación de la empresa de seguridad, con sus clientes y su gente, en un solo producto.</p></div></article>';
     echo '<article class="slide"><img src="/media/wcodex-hero-armory.jpg" alt=""><div class="veil"></div><div class="copy"><p class="kicker">Manejo de armamento</p><h1>El taller, con orden.</h1><p>Órdenes, clientes y licencia del taller de armería, listos para quien opera el banco de trabajo.</p></div></article>';
     echo '<div class="controls"><button type="button" data-dir="-1" aria-label="Anterior">‹</button><button type="button" data-dir="1" aria-label="Siguiente">›</button></div></section>';
     echo '<main class="wrap"><p class="kicker">Productos</p><h2>Elige por dónde empezar.</h2><p class="lead">Cada tarjeta abre los planes de ese producto. Los precios son los que ya están guardados en WCodex.</p><div class="products">'.$cardHtml.'</div><div class="plan-row">'.$planHtml.'</div></main>';
-    echo '<footer class="dock"><b>WCOD</b><span>WCOD Evolution Solution</span></footer>';
+    echo '<footer class="dock"><span>WCodex Innovation Software Solution</span></footer>';
     echo '<script>
       const slides=[...document.querySelectorAll(".slide")];
       let i=0; const show=n=>{i=(n+slides.length)%slides.length; slides.forEach((s,k)=>s.classList.toggle("on",k===i));};

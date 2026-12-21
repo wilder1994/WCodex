@@ -7,10 +7,44 @@ Panel corporativo de WCodex (`wcodex.cloud`) y landing pública.
 - `htdocs/`: entrada pública. En local, `index.php` carga `panel/panel.php`. `router.php` sirve el panel con `php -S`.
 - `panel/`: aplicación del panel (login de staff, productos, clientes, licencias comerciales, subdominios, personal y soporte).
 - `panel/.env`: configuración local o del servidor. No se versiona.
+- `panel/help.php`: ayudas contextuales de cada módulo autenticado.
+- `panel/docs/`: notas operativas del panel.
+
+## Interfaz del panel
+
+Las vistas autenticadas usan densidad compacta: cabecera más baja, tablas con menos padding, formularios y detalles en grilla de 2 o 3 columnas, y acciones de texto café con ícono (`Enlazar`, `Abrir`). Se conservan los colores WCodex (`--ink`, `--paper`, `--line`, `--gold`).
+
+El pie es fijo, con una sola línea: **WCodex Innovation Software Solution**. En el panel autenticado usa `.panel-foot`; en la landing, `.dock`. Ambos tienen `min-height: 36px` y el cuerpo deja espacio inferior para no tapar el contenido.
+
+La landing pública mantiene su propio estilo. El resto de módulos (Inicio, Productos, Planes, Clientes, Licencias, Subdominios, Soporte y Personal) comparte `body.page-panel`. Inicio añade `body.page-dashboard`.
+
+## Ayudas contextuales
+
+Cada módulo autenticado muestra el botón **Ayuda**, al estilo de Arzen: disparador, panel lateral y cierre. El catálogo vive en `panel/help.php`. La ayuda describe el orden de uso, los campos y las restricciones de esa vista. En Subdominios incluye la unicidad del slug y del host, y el análisis de automatización de DNS, Nginx, certificados y CloudPanel.
+
+## Subdominios
+
+**Reservar subdominio** guarda `label`, `hostname`, producto, cliente y presentación. Forjatech arma `{label}.forjatech.wcodex.cloud`. Los demás productos arman `{label}.wcodex.cloud`.
+
+Antes de insertar, el panel consulta si el slug o el host ya existen. Si existen, rechaza la reserva con un mensaje claro y no crea el duplicado. En la base local de Laragon también quedaron índices únicos:
+
+```sql
+ALTER TABLE subdomains
+  ADD UNIQUE KEY subdomains_label_unique (label),
+  ADD UNIQUE KEY subdomains_hostname_unique (hostname);
+```
+
+Ese `ALTER TABLE` se aplicó solo en la base local. El despliegue al VPS sube código y no ejecuta SQL.
+
+La reserva no crea DNS, vhost ni certificado.
 
 ## Soporte centralizado
 
-El módulo **Soporte** es solo para `superadmin`. Lista las instalaciones (Arzen, Nápoles, Zentra/Centra, Forjatech), muestra cliente y licencia, y permite actualizar licencia y marca blanca cuando el producto lo admite.
+El módulo **Soporte** es solo para `superadmin`. Lista las instalaciones desde la tabla `subdomains`, no desde un catálogo fijo de cuatro entradas. Cada fila muestra el host reservado, el producto, el cliente y la licencia leída en la base de producto cuando está disponible.
+
+**Abrir** entra al detalle de esa fila (`index.php?p=soporte&tenant={id}`), donde `{id}` es el identificador del subdominio.
+
+Los slugs conocidos (`arzen`, `napoles`, `zentra`, `centra`, `forjatech`) resuelven host, URL y base con `ARZEN_*`, `NAPOLES_*`, `ZENTRA_*` y `FORJATECH_*`. Un slug nuevo usa el hostname reservado y, en local, HTTP.
 
 ### Qué se movió desde Arzen
 
@@ -29,7 +63,27 @@ En el detalle de una instalación Arzen el superadministrador edita estado (`tri
 3. El navegador abre `{url_instalacion}/soporte/acceso/{token}`.
 4. Arzen valida el token, inicia la sesión de soporte y muestra **Volver a WCodex**.
 
-El ingreso automático está habilitado para instalaciones Arzen. Las demás se consultan desde el mismo listado.
+El ingreso automático está habilitado para instalaciones Arzen o Nápoles. Si falta `SUPPORT_SSO_SECRET`, `WCODEX_SSO_SECRET`, la URL del panel, el host no responde o no existe la ruta `/soporte/acceso`, **Abrir** muestra en el detalle qué falta. Zentra y Forjatech se consultan desde el mismo listado; su detalle indica que el SSO no aplica a ese producto.
+
+## Automatización de subdominios
+
+Hoy la reserva solo escribe la fila. Publicar un host nuevo en el VPS sigue siendo manual:
+
+- DNS: los nameservers son `hyperion.dns-parking.com` y `atlas.dns-parking.com`. No hay registro comodín.
+- Nginx y CloudPanel: cada sitio publicado (`arzen.wcodex.cloud`, `napoles.wcodex.cloud`, etc.) tiene su propio `server_name`.
+- Certificados: Let’s Encrypt por host, con certbot. No hay certificado comodín.
+- Un comodín `*.wcodex.cloud` chocaría con los hosts de producto ya publicados.
+
+Orden recomendado para automatizar:
+
+1. Unir subdominio, licencia e instalación real.
+2. Dejar Soporte leyendo esa asignación, como ya lee la tabla de subdominios.
+3. Configurar y probar el SSO de Arzen y Nápoles antes de publicar hosts nuevos.
+4. Separar caminos: sitio CloudPanel nuevo para una instalación Arzen; comodín solo para `*.forjatech.wcodex.cloud`.
+5. Ejecutar DNS, vhost y certificado con un worker privilegiado. El formulario del panel no debe recargar Nginx.
+6. Dejar la reserva pendiente hasta que HTTPS responda.
+
+El detalle está en `panel/docs/automatizacion-subdominios.md`.
 
 ## Variables del panel
 
@@ -37,7 +91,7 @@ El ingreso automático está habilitado para instalaciones Arzen. Las demás se 
 - `READ_DB_*` / `PRODUCT_DB_*`: lectura y escritura de las bases de producto.
 - `SUPPORT_SSO_SECRET`: secreto compartido con `WCODEX_SSO_SECRET` de Arzen.
 - `WCODEX_PANEL_URL`: URL pública del panel, usada en el retorno SSO.
-- `ARZEN_*`, `NAPOLES_*`, `ZENTRA_*`, `FORJATECH_*`: host, URL y base de cada instalación.
+- `ARZEN_*`, `NAPOLES_*`, `ZENTRA_*`, `FORJATECH_*`: host, URL y base de las instalaciones conocidas.
 
 ## Local
 

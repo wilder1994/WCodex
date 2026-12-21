@@ -119,8 +119,8 @@ Nombre público del cliente.
 | Campo | Tipo | Nulo | Notas |
 |---|---|---|---|
 | `id` | bigint unsigned | no | PK |
-| `label` | varchar(63) | no | único, por ejemplo `napoles` |
-| `hostname` | varchar(253) | no | único, por ejemplo `napoles.wcodex.cloud` |
+| `label` | varchar(63) | no | único, por ejemplo `napoles`. El panel rechaza el duplicado antes de insertar. |
+| `hostname` | varchar(253) | no | único, por ejemplo `napoles.wcodex.cloud`. El panel rechaza el duplicado antes de insertar. |
 | `product_id` | bigint unsigned | no | FK → `products.id` |
 | `customer_id` | bigint unsigned | no | FK → `customers.id` |
 | `presentation` | varchar(16) | no | `white_label` o `product_name` |
@@ -130,6 +130,8 @@ Nombre público del cliente.
 | `updated_at` | timestamp | no | |
 
 `presentation = product_name` muestra `products.name`. `white_label` muestra `brand_name`. Solo se permite `white_label` si la licencia de esa asignación tiene `white_label_purchased = 1`.
+
+Índices únicos previstos: `label` y `hostname`. En la base local de Laragon ya existen `subdomains_label_unique` y `subdomains_hostname_unique`. El despliegue de código al VPS no aplica ese SQL.
 
 ### `product_assignments`
 
