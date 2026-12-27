@@ -69,6 +69,12 @@ function customer_canonical_fields(array $company, string $taxKey): array
         'city' => trim((string) ($company['city'] ?? '')) ?: null,
         'address' => trim((string) ($company['address'] ?? '')) ?: null,
         'department' => trim((string) ($company['department'] ?? '')) ?: null,
+        'latitude' => isset($company['latitude']) && $company['latitude'] !== '' && $company['latitude'] !== null
+            ? (string) $company['latitude']
+            : null,
+        'longitude' => isset($company['longitude']) && $company['longitude'] !== '' && $company['longitude'] !== null
+            ? (string) $company['longitude']
+            : null,
     ];
 }
 
@@ -78,7 +84,7 @@ function zentra_company_row(string $companyId): ?array
         return null;
     }
     $statement = product_pdo()->prepare(
-        'SELECT id, legal_name, trade_name, tax_id, email, phone, city, address, department
+        'SELECT id, legal_name, trade_name, tax_id, email, phone, city, address, department, latitude, longitude
          FROM zentra.security_companies WHERE id = ? AND deleted_at IS NULL LIMIT 1'
     );
     $statement->execute([(int) $companyId]);
@@ -98,10 +104,15 @@ function customer_link(string $database, string $table, string $key): ?array
     return $row ?: null;
 }
 
-function panel_columns(string $table): array
+function panel_columns(string $table, bool $forget = false): array
 {
     static $cache = [];
     if (!preg_match('/^[a-z_]+$/', $table)) {
+        return [];
+    }
+    if ($forget) {
+        unset($cache[$table]);
+
         return [];
     }
     if (!isset($cache[$table])) {
@@ -121,6 +132,11 @@ function panel_columns(string $table): array
 function panel_has_column(string $table, string $column): bool
 {
     return isset(panel_columns($table)[$column]);
+}
+
+function panel_columns_forget(string $table): void
+{
+    panel_columns($table, true);
 }
 
 function customer_store(int $id, array $values): int
@@ -159,7 +175,7 @@ function customer_store(int $id, array $values): int
 
 function customer_panel_row(int $customerId): ?array
 {
-    $wanted = ['legal_name', 'trade_name', 'tax_id', 'contact_email', 'contact_phone', 'city', 'address', 'department'];
+    $wanted = ['legal_name', 'trade_name', 'tax_id', 'contact_email', 'contact_phone', 'city', 'address', 'department', 'latitude', 'longitude'];
     $have = array_values(array_filter($wanted, static fn (string $column): bool => panel_has_column('customers', $column)));
     if ($have === []) {
         return null;
@@ -215,6 +231,8 @@ function customer_apply_canonical(int $customerId, array $fields): void
         'city' => $fields['city'],
         'address' => $fields['address'],
         'department' => $fields['department'],
+        'latitude' => $fields['latitude'] ?? null,
+        'longitude' => $fields['longitude'] ?? null,
     ]);
 }
 
@@ -234,8 +252,8 @@ function customer_source_row(string $database, string $table, string $key): ?arr
         return null;
     }
     $sql = match ($table) {
-        'security_companies' => 'SELECT id, legal_name, trade_name, tax_id, email, phone, city, address, department FROM `'.$database.'`.security_companies WHERE id = ? AND deleted_at IS NULL LIMIT 1',
-        'company_settings' => 'SELECT id, legal_name, nit, email, phone, city, address, department FROM `'.$database.'`.company_settings WHERE id = ? LIMIT 1',
+        'security_companies' => 'SELECT id, legal_name, trade_name, tax_id, email, phone, city, address, department, latitude, longitude FROM `'.$database.'`.security_companies WHERE id = ? AND deleted_at IS NULL LIMIT 1',
+        'company_settings' => 'SELECT id, legal_name, nit, email, phone, city, address, department, latitude, longitude FROM `'.$database.'`.company_settings WHERE id = ? LIMIT 1',
         'shop_settings' => 'SELECT id, legal_name, trade_name, nit, email, phone, city, address FROM `'.$database.'`.shop_settings WHERE id = ? LIMIT 1',
         default => '',
     };
@@ -311,6 +329,8 @@ function customer_pull_from_source(string $database, string $table, string $key,
             'city' => $fields['city'],
             'address' => $fields['address'],
             'department' => $fields['department'],
+            'latitude' => $fields['latitude'] ?? null,
+            'longitude' => $fields['longitude'] ?? null,
             'status' => 'active',
         ]);
     } else {
@@ -335,7 +355,7 @@ function customer_push_to_source(int $customerId, string $database, string $tabl
     if ($table === 'company_settings') {
         product_pdo()->prepare(
             'UPDATE `'.$database.'`.company_settings
-             SET legal_name = ?, nit = ?, email = ?, phone = ?, city = ?, address = ?, department = ?, updated_at = NOW()
+             SET legal_name = ?, nit = ?, email = ?, phone = ?, city = ?, address = ?, department = ?, latitude = ?, longitude = ?, updated_at = NOW()
              WHERE id = ?'
         )->execute([
             $customer['legal_name'],
@@ -345,6 +365,8 @@ function customer_push_to_source(int $customerId, string $database, string $tabl
             $customer['city'],
             $customer['address'],
             $customer['department'],
+            $customer['latitude'] ?? null,
+            $customer['longitude'] ?? null,
             (int) $key,
         ]);
         product_pdo()->prepare(
@@ -420,7 +442,7 @@ function customer_push_to_zentra(int $customerId, string $companyId): bool
     try {
     product_pdo()->prepare(
         'UPDATE zentra.security_companies
-         SET legal_name = ?, trade_name = ?, tax_id = ?, email = ?, phone = ?, city = ?, address = ?, department = ?, updated_at = NOW()
+         SET legal_name = ?, trade_name = ?, tax_id = ?, email = ?, phone = ?, city = ?, address = ?, department = ?, latitude = ?, longitude = ?, updated_at = NOW()
          WHERE id = ? AND deleted_at IS NULL'
     )->execute([
         $customer['legal_name'],
@@ -431,6 +453,8 @@ function customer_push_to_zentra(int $customerId, string $companyId): bool
         $customer['city'],
         $customer['address'],
         $customer['department'],
+        $customer['latitude'] ?? null,
+        $customer['longitude'] ?? null,
         (int) $companyId,
     ]);
     customer_log_sync($customerId, 'zentra', 'security_companies', $companyId, 'to_product', $customer);

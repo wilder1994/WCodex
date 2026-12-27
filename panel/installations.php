@@ -89,6 +89,7 @@ function installation_from_row(array $row): array
         'kind' => $kind,
         'sso' => $kind === 'arzen' || $kind === 'forjatech',
         'customer_name' => $customer,
+        'customer_id' => (int) ($row['customer_id'] ?? 0),
     ];
 }
 
@@ -96,7 +97,7 @@ function installation_rows(): array
 {
     return db()->query(
         'SELECT subdomains.id, subdomains.label, subdomains.hostname, subdomains.presentation, subdomains.brand_name, subdomains.is_active,
-                products.code AS product_code, products.name AS product_name,
+                subdomains.customer_id, products.code AS product_code, products.name AS product_name,
                 customers.legal_name AS customer_name
          FROM subdomains
          INNER JOIN products ON products.id = subdomains.product_id
@@ -123,7 +124,7 @@ function installation_by_id(string $id): ?array
 
     $statement = db()->prepare(
         'SELECT subdomains.id, subdomains.label, subdomains.hostname, subdomains.presentation, subdomains.brand_name, subdomains.is_active,
-                products.code AS product_code, products.name AS product_name,
+                subdomains.customer_id, products.code AS product_code, products.name AS product_name,
                 customers.legal_name AS customer_name
          FROM subdomains
          INNER JOIN products ON products.id = subdomains.product_id

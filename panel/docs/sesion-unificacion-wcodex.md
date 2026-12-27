@@ -46,3 +46,34 @@ Secciones con ayuda: Inicio, Productos, Empresas, Planes, Comercial, Pagos, APIs
 
 - Licencias no lista talleres de Forjatech en Windows porque la consulta local no puede ejecutar el comando del servidor.
 - La base local de Nápoles no existe, así que esa instalación muestra base no disponible.
+
+## Constancia del 23 de diciembre de 2026
+
+El modelo de cobro de Forjatech queda pendiente hasta que el proyecto Forjatech esté terminado. Eso incluye rangos, unidad de cobro y almacenamiento. No se hacen más cambios de Forjatech por ahora.
+
+Arzen y Zentra se mantienen como quedaron en esta sesión:
+
+- Arzen: despliegue proporcional por rango, con descuento de metal y, en anual, el 17%. Columna Empleados 1.000 / 2.000 / 3.500 / 3.500. Puestos por instalación 2 / 5 / 7 / 10. Empleados por puesto 3 / 5 / 7 / 10. Descuento 5% / 8% / 10% / 12%.
+- Zentra: igual a su admin de planes.
+
+Producción no se tocó.
+
+## Constancia del 27 de diciembre de 2026
+
+En Arzen, el dominio `arcen.wcodex.cloud` se mantiene tal cual por ahora. La empresa se llama SJ Seguridad Privada, pero el dominio no cambia.
+
+Más adelante se evaluará renombrar el dominio a algo como `sjseguridad.wcodex.cloud`. Eso queda pendiente.
+
+No se hace ningún cambio de dominio ahora. Esta constancia no autoriza DNS, vhost, certificado ni redirección.
+
+## Cierre local del 27 de diciembre de 2026
+
+Estos ajustes quedaron en el código local del panel:
+
+- **Empresas.** Grilla compacta: Empresa con NIT, Paquete, Contratado, Estado y Gestionar en texto café.
+- **Soporte.** El menú ya no abre un listado. Desde la ficha se entra de inmediato a la empresa. Si la instalación está mal configurada, el aviso enumera cada falla y pide contactar al administrador.
+- **Comercial.** Propuesta, cotización y presentación quedan alineadas con Centra, Arzen y Forjatech. La cotización admite uno, dos o los tres productos. Vista previa abre el PDF en un modal.
+- **APIs.** Misma estructura que Integraciones API de Centra: manuales, Nueva API, grilla, generar, regenerar, revocar y Ver API con copiar. En HTTP local el copiado tiene respaldo.
+- **Documentos.** Módulo nativo. El header muestra Normativa, TRD y Expedientes. Los KPIs van en una fila y los accesos rápidos, también en una fila, cubren Centra, Arzen y Forjatech. Normativa, TRD y expediente replican campos, listados y acciones de Centra.
+
+El cobro de Forjatech sigue pendiente. El dominio `arcen.wcodex.cloud` no cambia.

@@ -12,7 +12,7 @@ function zentra_console_menu(): array
     return [
         'resumen' => ['label' => 'Resumen', 'path' => '/admin/dashboard'],
         'descargas' => ['label' => 'Descargas', 'path' => '/admin/descargas'],
-        'planes' => ['label' => 'Planes', 'path' => '/admin/pricing'],
+        'planes' => ['label' => 'Planes', 'path' => ''],
         'comercial' => ['label' => 'Comercial', 'path' => '/admin/comercial'],
         'empresas' => ['label' => 'Empresas', 'path' => '/admin/companies'],
         'usuarios' => ['label' => 'Usuarios', 'path' => '/admin/users'],
@@ -79,7 +79,6 @@ function platform_nested_items(array $user): array
         'subdominios' => 'Subdominios',
     ];
     if (($user['role'] ?? '') === 'superadmin') {
-        $items['soporte'] = 'Soporte';
         $items['personal'] = 'Personal';
     }
 
@@ -95,16 +94,13 @@ function platform_unified_items(array $user): array
         ['type' => 'link', 'key' => 'licencias', 'label' => 'Licencias', 'href' => '/index.php?p=licencias'],
         ['type' => 'link', 'key' => 'subdominios', 'label' => 'Subdominios', 'href' => '/index.php?p=subdominios'],
     ];
-    if (($user['role'] ?? '') === 'superadmin') {
-        $items[] = ['type' => 'link', 'key' => 'soporte', 'label' => 'Soporte', 'href' => '/index.php?p=soporte'];
-    }
     $items = array_merge($items, [
-        ['type' => 'link', 'key' => 'planes', 'label' => 'Planes', 'href' => platform_url('/admin/pricing')],
-        ['type' => 'link', 'key' => 'comercial', 'label' => 'Comercial', 'href' => platform_url('/admin/comercial')],
+        ['type' => 'link', 'key' => 'planes', 'label' => 'Planes', 'href' => '/index.php?p=planes'],
+        ['type' => 'link', 'key' => 'comercial', 'label' => 'Comercial', 'href' => '/index.php?p=comercial'],
         ['type' => 'link', 'key' => 'pagos', 'label' => 'Pagos', 'href' => '/index.php?p=pagos'],
         ['type' => 'link', 'key' => 'apis', 'label' => 'APIs', 'href' => '/index.php?p=apis'],
-        ['type' => 'link', 'key' => 'documentos', 'label' => 'Documentos', 'href' => platform_url('/admin/documents')],
-        ['type' => 'link', 'key' => 'usuarios', 'label' => 'Usuarios', 'href' => platform_url('/admin/users')],
+        ['type' => 'link', 'key' => 'documentos', 'label' => 'Documentos', 'href' => '/index.php?p=documentos'],
+        ['type' => 'link', 'key' => 'usuarios', 'label' => 'Usuarios', 'href' => '/index.php?p=usuarios'],
         ['type' => 'link', 'key' => 'descargas', 'label' => 'Descargas', 'href' => platform_url('/admin/descargas')],
         ['type' => 'link', 'key' => 'ajustes', 'label' => 'Ajustes', 'href' => platform_url('/admin/settings')],
     ]);
@@ -194,10 +190,22 @@ function wcodex_theme_css(): string
       .ui-btn-primary,.ui-btn-success,.ui-btn-primary:hover,.ui-btn-success:hover{background:#8a6232!important;color:#fff!important}
       .ui-chip-success,.ui-chip-accent,.ui-chip-link{background:#f3eadc!important;color:#8a6232!important;border-color:#e4ddd2!important}
       .ui-chip-link:hover{background:#8a6232!important;color:#fff!important}
+      table.empresas-grid{width:100%;border-collapse:collapse;background:#fff}
+      table.empresas-grid th,table.empresas-grid td{padding:5px 8px;text-align:left;vertical-align:middle;white-space:nowrap;border-bottom:1px solid #e4ddd2;font:13px/1.3 Georgia,serif;color:#1c1915}
+      table.empresas-grid th{font:11px/1.2 sans-serif;letter-spacing:.05em;text-transform:uppercase;color:#6d645b}
+      table.empresas-grid .empresas-name{font-weight:600}
+      table.empresas-grid .empresas-nit{margin-left:8px;color:#6d645b;font-weight:400}
+      table.empresas-grid a.empresas-manage{appearance:none;display:inline;background:none;border:0;outline:0;box-shadow:none;padding:0;min-height:0;height:auto;color:#8a6232!important;font:12px/1.2 Georgia,serif;cursor:pointer;text-decoration:none;white-space:nowrap}
+      table.empresas-grid a.empresas-manage:hover,table.empresas-grid a.empresas-manage:focus{background:none;border:0;outline:0;box-shadow:none;color:#5c3e1d!important}
       .text-emerald-400,.text-green-400,.text-teal-400,.text-sky-400,.text-sky-300,.text-cyan-400,.text-blue-400{color:#8a6232!important}
       .ui-btn-secondary{background:#fff!important;color:#1c1915!important;border:1px solid #e4ddd2!important}
-      .wcodex-side-toggle{position:fixed;top:50%;z-index:70;width:22px;height:48px;margin:0;padding:0;border:1px solid #e4ddd2;border-left:0;border-radius:0 8px 8px 0;background:#f6f3ee;color:#8a6232;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:2px 0 8px rgba(28,25,21,.12);font:18px/1 Georgia,serif}
-      .wcodex-side-toggle:focus{outline:2px solid #8a6232;outline-offset:2px}
+      button.wcodex-side-toggle{position:fixed;top:50%;z-index:90;box-sizing:border-box;width:14px;min-width:14px;height:64px;min-height:64px;margin:0;padding:0;border:0;border-radius:0 3px 3px 0;background:#241c14;color:#f0e2cc;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:none;font:0/0 sans-serif;visibility:visible;opacity:1}
+      button.wcodex-side-toggle::before{content:"";display:block;width:5px;height:5px;border-top:1.5px solid currentColor;border-right:1.5px solid currentColor;transform:rotate(-135deg);margin-left:2px}
+      body.wcodex-side-collapsed button.wcodex-side-toggle{border-radius:0 3px 3px 0}
+      body.wcodex-side-collapsed button.wcodex-side-toggle::before{transform:rotate(45deg);margin-left:-2px}
+      button.wcodex-side-toggle:hover{color:#fff}
+      button.wcodex-side-toggle:focus{outline:none}
+      button.wcodex-side-toggle:focus-visible{outline:1px solid #cbb89a;outline-offset:-2px}
       @media (min-width:800px){.h-screen.flex>.fixed.inset-y-0.left-0{position:relative!important;transform:none!important;inset:auto!important;z-index:auto!important}}
       body.wcodex-side-collapsed .fixed.inset-y-0.left-0,body.wcodex-side-collapsed aside.panel-side{display:none!important;width:0!important;min-width:0!important}
       body.wcodex-side-collapsed .platform-shell{grid-template-columns:minmax(0,1fr)!important}
@@ -238,7 +246,7 @@ function wcodex_theme_css(): string
       main .flex-1.overflow-y-auto{overflow:auto!important;max-height:none!important}
       input,select,textarea{background:#fff!important;color:#1c1915!important;border-color:#cfc6ba!important;font-family:sans-serif!important}
       button,a.inline-flex{border-radius:6px}
-      .wcodex-side-toggle{border-radius:0 8px 8px 0!important}
+      button.wcodex-side-toggle{border-radius:0 3px 3px 0!important}
       main,.flex-1.flex.flex-col,.flex-1.flex.flex-col.min-w-0.min-h-0.overflow-y-auto{padding-bottom:56px!important}
       .panel-foot{position:fixed;z-index:20;left:0;right:0;bottom:0;min-height:36px;display:flex;justify-content:center;align-items:center;padding:8px 24px;background:#f6f3ee;border-top:1px solid #e4ddd2;font:13px/1.2 sans-serif;letter-spacing:.04em;color:#6d645b}
       body{padding-bottom:36px!important}
@@ -334,6 +342,19 @@ function zentra_ensure_platform_session(): bool
             'Accept: text/html',
         ]);
         if ($probe['status'] === 200 && str_contains($probe['body'], 'Resumen plataforma')) {
+            return true;
+        }
+        if (in_array($probe['status'], [301, 302, 303, 307, 308], true)) {
+            $location = zentra_header_value($probe['headers'], 'Location');
+            $path = (string) (parse_url($location, PHP_URL_PATH) ?: '');
+            if (str_starts_with($path, '/company')) {
+                return true;
+            }
+        }
+        $companyProbe = zentra_http('GET', zentra_base_url().'/company/dashboard', [
+            'Accept: text/html',
+        ]);
+        if ($companyProbe['status'] === 200 && str_contains($companyProbe['body'], 'Entraste como')) {
             return true;
         }
         $_SESSION['zentra_platform_cookies'] = [];
@@ -505,7 +526,8 @@ function wcodex_customer_rows(): array
             SELECT MIN(sl.id) FROM source_links sl WHERE sl.customer_id = customers.id
          )'
         : 'LEFT JOIN source_links ON 1 = 0';
-    $rows = db()->query(
+    [$customerSql, $customerParams] = staff_customer_sql(current_user(), 'customers.id');
+    $statement = db()->prepare(
         'SELECT customers.id, customers.legal_name, customers.trade_name, customers.tax_id, customers.status,
                 source_links.source_database, plans.name AS plan_name, licenses.status AS license_status
          FROM customers
@@ -514,10 +536,12 @@ function wcodex_customer_rows(): array
             SELECT MAX(l.id) FROM licenses l WHERE l.customer_id = customers.id
          )
          LEFT JOIN plans ON plans.id = licenses.plan_id
+         WHERE 1 = 1'.$customerSql.'
          ORDER BY customers.legal_name, customers.id'
-    )->fetchAll();
+    );
+    $statement->execute($customerParams);
 
-    return $rows;
+    return $statement->fetchAll();
 }
 
 function wcodex_status_label(string $status): string
@@ -531,10 +555,36 @@ function wcodex_status_label(string $status): string
     };
 }
 
+function wcodex_empresas_table_html(array $rows): string
+{
+    $body = '';
+    foreach ($rows as $row) {
+        $id = (int) $row['id'];
+        $name = (string) (($row['trade_name'] ?? '') !== '' ? $row['trade_name'] : $row['legal_name']);
+        $nit = trim((string) ($row['tax_id'] ?? ''));
+        $status = wcodex_status_label((string) ($row['status'] ?? ''));
+        $body .= '<tr>'
+            .'<td><span class="empresas-name">'.e($name).'</span>'
+            .($nit !== '' ? '<span class="empresas-nit">'.e($nit).'</span>' : '')
+            .'</td>'
+            .'<td>'.e(company_grid_package_label($id)).'</td>'
+            .'<td>'.e(company_grid_contracted_label($id)).'</td>'
+            .'<td>'.e($status).'</td>'
+            .'<td><a class="empresas-manage" href="'.e(company_ficha_url($id)).'">Gestionar</a></td>'
+            .'</tr>';
+    }
+    if ($body === '') {
+        $body = '<tr><td colspan="5">No hay empresas registradas.</td></tr>';
+    }
+
+    return '<table class="empresas-grid"><thead><tr>'
+        .'<th>Empresa</th><th>Paquete</th><th>Contratado</th><th>Estado</th><th>Gestionar</th>'
+        .'</tr></thead><tbody>'.$body.'</tbody></table>';
+}
+
 function wcodex_empresas_unify(string $html): string
 {
     $rows = wcodex_customer_rows();
-    $extra = '';
     $total = 0;
     $active = 0;
     $archived = 0;
@@ -549,32 +599,18 @@ function wcodex_empresas_unify(string $html): string
         } elseif ($status === 'suspended') {
             $suspended++;
         }
-        if ((string) ($row['source_database'] ?? '') === 'zentra') {
-            continue;
-        }
-        $id = (int) $row['id'];
-        $name = (string) (($row['trade_name'] ?? '') !== '' ? $row['trade_name'] : $row['legal_name']);
-        $source = (string) ($row['source_database'] ?? '');
-        $package = (string) ($row['plan_name'] ?? '');
-        if ($package === '') {
-            $package = $source !== '' ? $source : 'Sin paquete';
-        }
-        $extra .= '<tr class="hover:bg-slate-800/30 align-top">'
-            .'<td class="px-4 py-2.5"><p class="font-medium text-slate-200 whitespace-nowrap">'.e($name).'</p>'
-            .'<p class="text-xs text-slate-600">'.e((string) ($row['tax_id'] ?? '')).'</p></td>'
-            .'<td class="px-4 py-2.5 text-slate-300"><p class="text-xs leading-snug">'.e($package).'</p></td>'
-            .'<td class="px-4 py-2.5"><span class="ui-chip">—</span></td>'
-            .'<td class="px-4 py-2.5 text-slate-300"><p class="text-xs text-slate-500">—</p></td>'
-            .'<td class="px-4 py-2.5 text-slate-300"><p class="tabular-nums text-white">—</p></td>'
-            .'<td class="px-4 py-2.5"><span class="ui-chip">'.e(wcodex_status_label($status)).'</span></td>'
-            .'<td class="px-4 py-2.5 text-right"><a href="/index.php?p=empresas&amp;ficha='.$id.'&amp;vista=resumen" class="ui-chip-link">Gestionar</a></td>'
-            .'</tr>';
     }
-    if ($extra !== '') {
-        $pos = stripos($html, '</tbody>');
-        if ($pos !== false) {
-            $html = substr($html, 0, $pos).$extra.substr($html, $pos);
-        }
+    $table = wcodex_empresas_table_html($rows);
+    $replaced = preg_replace_callback(
+        '/<table\b[^>]*>.*?<\/table>/is',
+        static function () use ($table): string {
+            return $table;
+        },
+        $html,
+        1
+    );
+    if (is_string($replaced)) {
+        $html = $replaced;
     }
     $kpiIndex = 0;
     $html = preg_replace_callback(
@@ -592,38 +628,20 @@ function wcodex_empresas_unify(string $html): string
     $html = preg_replace('/(Vencidas<\/p>\s*<p class="text-sm font-bold text-white tabular-nums leading-tight mt-0.5">)\d+/', '${1}0', $html, 1) ?? $html;
     $html = preg_replace('/(Activas<\/p>\s*<p class="text-sm font-bold text-white tabular-nums leading-tight mt-0.5">)\d+/', '${1}'.$active, $html, 1) ?? $html;
     $html = preg_replace('/(Archivadas<\/p>\s*<p class="text-sm font-bold text-slate-100 tabular-nums leading-tight mt-0.5">)\d+/', '${1}'.$archived, $html, 1) ?? $html;
+    $html = preg_replace_callback(
+        '/href="([^"]*path=(?:\/admin\/companies\/|%2Fadmin%2Fcompanies%2F)(\d+)[^"]*)"/i',
+        static function (array $match): string {
+            $customerId = customer_id_for_zentra_company($match[2]);
+            if ($customerId < 1) {
+                return $match[0];
+            }
+
+            return 'href="'.e(company_ficha_url($customerId)).'"';
+        },
+        $html
+    ) ?? $html;
 
     return $html;
-}
-
-function wcodex_planes_licencia_html(): string
-{
-    $products = db()->query('SELECT id, name FROM products ORDER BY name')->fetchAll();
-    $options = '';
-    foreach ($products as $product) {
-        $options .= '<option value="'.(int) $product['id'].'">'.e((string) $product['name']).'</option>';
-    }
-    $html = '<section class="wcodex-merge"><h3>Planes para licencias</h3>'
-        .'<p>El catálogo de arriba define precios de plataforma. Estos planes se asignan en Licencias a cada producto.</p>'
-        .'<form method="post" action="/index.php?p=planes"><input type="hidden" name="csrf" value="'.e(csrf_token()).'">'
-        .'<div><label for="plan_product_id">Producto</label><select id="plan_product_id" name="product_id" required>'.$options.'</select></div>'
-        .'<div><label for="plan_code">Código</label><input id="plan_code" name="code" required></div>'
-        .'<div><label for="plan_name">Nombre</label><input id="plan_name" name="name" required></div>'
-        .'<div><label for="plan_type">Tipo</label><input id="plan_type" name="plan_type" required></div>'
-        .'<div><label for="plan_price">Precio COP</label><input id="plan_price" name="price" type="number" required></div>'
-        .'<div><label for="plan_duration">Duración en días</label><input id="plan_duration" name="duration_days" type="number" min="1"></div>'
-        .'<div><label for="plan_cycle">Ciclo</label><select id="plan_cycle" name="billing_cycle"><option value="month">Mes</option><option value="year">Año</option><option value="once">Único</option></select></div>'
-        .'<div class="wcodex-merge-actions"><button type="submit">Agregar plan</button></div></form>';
-    $rows = db()->query('SELECT plans.name, plans.plan_type, plans.price_cents, plans.duration_days, plans.billing_cycle, products.name AS product_name FROM plans JOIN products ON products.id = plans.product_id ORDER BY products.name, plans.name')->fetchAll();
-    $html .= '<table><tr><th>Producto</th><th>Plan</th><th>Tipo</th><th>Precio</th><th>Duración</th><th>Ciclo</th></tr>';
-    if ($rows === []) {
-        $html .= '<tr><td colspan="6">Todavía no hay planes de licencia.</td></tr>';
-    }
-    foreach ($rows as $row) {
-        $html .= '<tr><td>'.e((string) $row['product_name']).'</td><td>'.e((string) $row['name']).'</td><td>'.e((string) $row['plan_type']).'</td><td>'.e(money((int) $row['price_cents'])).'</td><td>'.e((string) ($row['duration_days'] ?? 'sin vencimiento')).'</td><td>'.e((string) $row['billing_cycle']).'</td></tr>';
-    }
-
-    return $html.'</table></section>';
 }
 
 function wcodex_usuarios_personal_html(array $user): string
@@ -637,7 +655,7 @@ function wcodex_usuarios_personal_html(array $user): string
         $options .= '<option value="'.e($value).'">'.e($label).'</option>';
     }
     $html = '<section class="wcodex-merge"><h3>Acceso al panel</h3>'
-        .'<p>Estas cuentas entran a WCodex. Los usuarios de arriba pertenecen a las empresas del producto.</p>'
+        .'<p>Estas cuentas entran a WCodex.</p>'
         .'<form method="post" action="/index.php?p=usuarios"><input type="hidden" name="csrf" value="'.e(csrf_token()).'">'
         .'<div><label for="staff_name">Nombre</label><input id="staff_name" name="name" required></div>'
         .'<div><label for="staff_email">Correo</label><input id="staff_email" name="email" type="email" required></div>'
@@ -657,9 +675,7 @@ function wcodex_inject_unified_sections(string $html, array $user, string $here,
 {
     if ($here === 'empresas' || $platformPath === '/admin/companies') {
         $html = wcodex_empresas_unify($html);
-    }
-    if ($here === 'planes' || $here === 'catalogos' || str_starts_with($platformPath, '/admin/pricing')) {
-        $html = wcodex_inject_before_main_end($html, wcodex_planes_licencia_html());
+        $html = staff_filter_empresas_html($html, $user);
     }
     if ($platformPath === '/admin/users') {
         $html = wcodex_inject_before_main_end($html, wcodex_usuarios_personal_html($user));
@@ -670,8 +686,8 @@ function wcodex_inject_unified_sections(string $html, array $user, string $here,
 
 function wcodex_sidebar_toggle_html(): string
 {
-    return '<button type="button" class="wcodex-side-toggle" aria-controls="panel-side" aria-expanded="true" aria-label="Ocultar menú lateral" title="Ocultar menú lateral">‹</button>'
-        .'<script>(function(){var key="wcodex-side-collapsed";var btn=document.querySelector(".wcodex-side-toggle");if(!btn)return;var side=document.querySelector("aside.panel-side, aside");if(side&&!side.id)side.id="panel-side";function place(){var collapsed=document.body.classList.contains("wcodex-side-collapsed");if(collapsed||!side){btn.style.left="0px";btn.style.transform="translate(0,-50%)";btn.textContent="›";btn.setAttribute("aria-expanded","false");btn.setAttribute("aria-label","Mostrar menú lateral");btn.title="Mostrar menú lateral";}else{var r=side.getBoundingClientRect();btn.style.left=r.right+"px";btn.style.transform="translate(-50%,-50%)";btn.textContent="‹";btn.setAttribute("aria-expanded","true");btn.setAttribute("aria-label","Ocultar menú lateral");btn.title="Ocultar menú lateral";}}function apply(collapsed){document.body.classList.toggle("wcodex-side-collapsed",collapsed);try{localStorage.setItem(key,collapsed?"1":"0");}catch(e){}place();}try{if(localStorage.getItem(key)==="1")apply(true);else place();}catch(e){place();}btn.addEventListener("click",function(){apply(!document.body.classList.contains("wcodex-side-collapsed"));});window.addEventListener("resize",place);})();</script>';
+    return '<button type="button" class="wcodex-side-toggle" aria-controls="panel-side" aria-expanded="true" aria-label="Ocultar menú lateral" title="Ocultar menú lateral"></button>'
+        .'<script>(function(){var key="wcodex-side-collapsed";var btn=document.querySelector(".wcodex-side-toggle");if(!btn)return;var side=document.querySelector("aside.panel-side, aside");if(side&&!side.id)side.id="panel-side";function place(){var collapsed=document.body.classList.contains("wcodex-side-collapsed");if(collapsed||!side){btn.style.left="0px";btn.style.transform="translate(0,-50%)";btn.style.visibility="visible";btn.style.opacity="1";btn.setAttribute("aria-expanded","false");btn.setAttribute("aria-label","Mostrar menú lateral");btn.title="Mostrar menú lateral";}else{var r=side.getBoundingClientRect();var edge=r.right>0?r.right:248;btn.style.left=edge+"px";btn.style.transform="translate(-50%,-50%)";btn.style.visibility="visible";btn.style.opacity="1";btn.setAttribute("aria-expanded","true");btn.setAttribute("aria-label","Ocultar menú lateral");btn.title="Ocultar menú lateral";}}function apply(collapsed){document.body.classList.toggle("wcodex-side-collapsed",collapsed);try{localStorage.setItem(key,collapsed?"1":"0");}catch(e){}place();}try{if(localStorage.getItem(key)==="1")apply(true);else place();}catch(e){place();}btn.addEventListener("click",function(){apply(!document.body.classList.contains("wcodex-side-collapsed"));});window.addEventListener("resize",place);})();</script>';
 }
 
 function zentra_header_value(array $headers, string $name): string
@@ -743,7 +759,50 @@ function page_zentra_frame(): void
 
 function page_platform(array $user, string $path): void
 {
-    unset($user);
+    $documentsRoute = documentos_from_platform_path($path);
+    $here = (string) ($_GET['p'] ?? '');
+    if ($documentsRoute !== [] && !($here === 'pagos' && str_starts_with($path, '/admin/documents/expedientes'))) {
+        if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET') {
+            $vista = (string) ($documentsRoute['vista'] ?? '');
+            unset($documentsRoute['vista']);
+            redirect_url(documentos_url($vista, $documentsRoute));
+        }
+        foreach ($documentsRoute as $key => $value) {
+            $_GET[$key] = $value;
+        }
+        page_documentos_wcodex($user);
+        return;
+    }
+    if (str_starts_with($path, '/admin/users')) {
+        page_personal($user);
+        return;
+    }
+    if (str_starts_with($path, '/admin/comercial')) {
+        page_comercial_wcodex($user);
+        return;
+    }
+    if (preg_match('#^/admin/companies/(\d+)#', $path, $companyMatch) === 1) {
+        $customerId = customer_id_for_zentra_company($companyMatch[1]);
+        if ($customerId > 0) {
+            staff_require_customer_access($user, $customerId);
+        }
+    }
+    if (
+        ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET'
+        && str_starts_with($path, '/admin/pricing')
+        && ($_GET['p'] ?? '') !== 'catalogos'
+    ) {
+        redirect_url('/index.php?p=planes');
+    }
+    if (
+        ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET'
+        && preg_match('#^/admin/companies/(\d+)#', $path, $companyMatch) === 1
+    ) {
+        $customerId = customer_id_for_zentra_company($companyMatch[1]);
+        if ($customerId > 0) {
+            redirect_url(company_ficha_url($customerId, company_vista_from_zentra_path($path)));
+        }
+    }
     if (!zentra_allowed_path($path) || str_starts_with($path, '/livewire')) {
         $path = '/admin/dashboard';
     }

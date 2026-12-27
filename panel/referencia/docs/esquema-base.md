@@ -50,6 +50,8 @@ Planes de licencia de un producto.
 | `currency` | char(3) | no | `COP` por defecto |
 | `duration_days` | int unsigned | sí | vacío si no vence |
 | `billing_cycle` | varchar(16) | no | `month`, `year`, `once` |
+| `billing_unit` | varchar(32) | sí | `arma`, `usuario`, `sede`; vacío si el precio es fijo |
+| `price_per_unit_cents` | int | sí | precio de cada unidad; vacío si el precio es fijo |
 | `is_active` | tinyint(1) | no | |
 | `created_at` | timestamp | no | |
 | `updated_at` | timestamp | no | |

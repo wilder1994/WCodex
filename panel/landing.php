@@ -6,7 +6,10 @@ function page_landing(): void
 {
     $signedIn = current_user();
     $products = db()->query('SELECT id, code, name FROM products ORDER BY id')->fetchAll();
-    $plans = db()->query('SELECT product_id, name, plan_type, price_cents, currency, duration_days, billing_cycle FROM plans WHERE is_active = 1 ORDER BY name')->fetchAll();
+    $planColumns = panel_has_column('plans', 'billing_unit')
+        ? 'product_id, name, plan_type, price_cents, currency, duration_days, billing_cycle, billing_unit, price_per_unit_cents'
+        : 'product_id, name, plan_type, price_cents, currency, duration_days, billing_cycle';
+    $plans = db()->query('SELECT '.$planColumns.' FROM plans WHERE is_active = 1 ORDER BY name')->fetchAll();
     $byProduct = [];
     foreach ($plans as $plan) {
         $byProduct[(int) $plan['product_id']][] = $plan;
@@ -50,7 +53,11 @@ function page_landing(): void
             $planHtml .= '<ul>';
             foreach ($rows as $plan) {
                 $cycle = $cycles[$plan['billing_cycle']] ?? (string) $plan['billing_cycle'];
-                $planHtml .= '<li><b>'.e($plan['name']).'</b><span>'.e($plan['plan_type']).' · '.money((int) $plan['price_cents']).' '.$cycle.'</span></li>';
+                $price = money((int) $plan['price_cents']).' '.$cycle;
+                if (!empty($plan['billing_unit']) && isset($plan['price_per_unit_cents']) && $plan['price_per_unit_cents'] !== null) {
+                    $price = money((int) $plan['price_per_unit_cents']).' por '.$plan['billing_unit'].' '.$cycle;
+                }
+                $planHtml .= '<li><b>'.e($plan['name']).'</b><span>'.e($plan['plan_type']).' · '.e($price).'</span></li>';
             }
             $planHtml .= '</ul>';
         }

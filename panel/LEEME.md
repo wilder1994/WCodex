@@ -7,11 +7,16 @@ Aplicación PHP del panel. `panel.php` carga entorno, sesión, landing, ayudas y
 - `panel.php`: login, layout, módulos comerciales y reserva de subdominios.
 - `landing.php`: portada pública.
 - `help.php`: ayudas contextuales por módulo. El botón Ayuda sale por el borde derecho.
-- `zentra-console.php`: panel unificado.
+- `zentra-console.php`: panel unificado y grilla compacta de Empresas.
 - `sync.php`: sincronización bidireccional de la ficha.
+- `apis.php`: manuales, alta, grilla, generar, regenerar, revocar y Ver API con copiar.
+- `documentos.php`: Normativa, TRD, expedientes y documentos de Arzen y Forjatech.
+- `comercial.php` y `comercial-pdf.php`: propuesta, cotización y presentación de los tres productos.
+- `company-ficha.php`, `company-docs.php`, `company-plan.php`: ficha, expediente y plan.
+- `staff-users.php`: usuarios del panel.
 - `docs/sesion-unificacion-wcodex.md`: cierre de la unificación.
 - `installations.php`: lectura de subdominios reservados y snapshot de cliente/licencia.
-- `support.php`: pantalla **Soporte**, licencia y emisión del token SSO.
+- `support.php`: ingreso desde la ficha, diagnóstico amigable y token SSO.
 - `docs/automatizacion-subdominios.md`: análisis de DNS, Nginx, certificados y CloudPanel.
 
 ## Interfaz
@@ -36,13 +41,22 @@ ALTER TABLE subdomains
 
 Ese SQL no forma parte del despliegue al VPS.
 
+## Empresas, Comercial, APIs y Documentos
+
+Empresas muestra Empresa y NIT, Paquete, Contratado, Estado y Gestionar.
+
+Comercial cubre Centra, Arzen y Forjatech en propuesta, cotización y presentación.
+
+APIs sigue la estructura de Centra: manuales, Nueva API, grilla, generar, regenerar, revocar y Ver API con copiar.
+
+Documentos es nativo. El header lleva Normativa, TRD y Expedientes. Los KPIs van en una fila y los accesos rápidos, también en una fila, cubren Centra, Arzen y Forjatech.
+
 ## Soporte
 
-- `installations.php`: arma el listado desde `subdomains`.
-- `support.php`: detalle, licencia, avisos de SSO y token.
+- `support.php`: ingreso desde la ficha, diagnóstico amigable y token SSO.
 
-Solo un `superadmin` ve **Soporte**. **Abrir** usa el id del subdominio. Desde el detalle de Arzen, Nápoles o Forjatech, si el SSO está completo, puede guardar licencia o entrar con **Ingresar como soporte**. Si falta secreto, ruta o host, el detalle enumera lo que falta.
+**Soporte** ya no es un módulo del menú. En la ficha, el enlace entra de inmediato a esa empresa. Si falta secreto, ruta o host, el aviso enumera cada falla y pide contactar al administrador. No muestra códigos ni trazas.
 
-El token viaja a `/soporte/acceso/{token}` de la instalación. Dura 90 segundos y no se reutiliza. La URL de retorno apunta a `index.php?p=soporte&tenant={id}`.
+El token viaja a `/soporte/acceso/{token}` de la instalación. Dura 90 segundos y no se reutiliza. La URL de retorno vuelve a la ficha de la empresa.
 
 No suba `.env` al repositorio. En el servidor el secreto `SUPPORT_SSO_SECRET` debe coincidir con `WCODEX_SSO_SECRET` de Arzen, Nápoles y Forjatech.

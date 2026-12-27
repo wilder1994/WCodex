@@ -65,41 +65,49 @@ function panel_help_catalog(): array
         ],
         'planes' => [
             'title' => 'Cómo usar Planes',
-            'intro' => 'Planes es un solo módulo. Arriba está el catálogo comercial de plataforma. Debajo, Planes para licencias, que se asignan en Licencias.',
+            'intro' => 'Planes muestra la misma tabla de Zentra para cada producto: Plan, Rango, cantidad, puestos, descuento, valor por unidad, desde y estado.',
             'sections' => [
                 [
                     'title' => 'Orden de uso',
                     'steps' => [
-                        'Cree el producto antes que el plan.',
-                        'En Identificación elija Producto y complete Código, Nombre y Tipo.',
-                        'En Cobro indique Precio COP, Duración en días y Ciclo.',
-                        'Pulse Agregar plan y revise la tabla inferior.',
+                        'Use Mensual o Anual para cambiar la periodicidad de todas las tablas.',
+                        'Revise las filas Bronce, Plata, Oro y Platino de cada producto.',
+                        'En Zentra la columna de cantidad es Empleados. En Arzen es Armas. En Forjatech es Talleres.',
+                        'En Arzen y Forjatech cada fila muestra el despliegue inicial del rango y la administración. El despliegue se edita en la cotización y no se cobra en esta vista.',
+                        'Rangos locales: Bronce 1–50, Plata 50–100, Oro 100–300 y Platino 500 o más. Por encima de 500 el despliegue se mantiene fijo.',
+                        'El despliegue parte de 10 millones: Bronce 10%, Plata 20%, Oro 60% y Platino 100%. Luego aplica el descuento de metal 5%, 8%, 10% o 12%. En anual aplica además el 17% de Zentra.',
+                        'Pulse Editar planes para actualizar nombre, tipo, duración y periodicidad de los planes locales.',
+                        'Pulse Incremento anual si necesita subir el valor guardado de los planes locales.',
                     ],
                 ],
                 [
-                    'title' => 'Campos',
+                    'title' => 'Columnas',
                     'steps' => [
-                        'Producto: producto al que pertenece el plan.',
-                        'Código y Nombre: identifican el plan en el registro comercial.',
-                        'Tipo: clasificación libre del plan, por ejemplo standard o taller.',
-                        'Precio COP: valor en pesos. El panel lo guarda en centavos.',
-                        'Duración en días: vigencia del plan. Si queda vacío, la tabla muestra sin vencimiento.',
-                        'Ciclo: Mes, Año o Único.',
+                        'Plan: Bronce, Plata, Oro o Platino.',
+                        'Rango: cantidad que cubre ese plan.',
+                        'En Zentra, Empleados va después de Rango. En Arzen y Forjatech, Empleados también va después de Rango: Bronce 1.000, Plata 2.000, Oro 3.500 y Platino 3.500. Platino mantiene 3.500 aunque haya más de 500 armas o talleres.',
+                        'Armas o Talleres: tope de ese rango en Arzen y Forjatech.',
+                        'Puestos / instalación y Empleados / puesto: en Zentra, Arzen y Forjatech son Bronce 2 y 3, Plata 5 y 5, Oro 7 y 7, Platino 10 y 10.',
+                        'Dto.: en todos los productos se muestra igual que en Arzen: Bronce −5%, Plata −8%, Oro −10% y Platino −12%.',
+                        'Dto.: descuento del plan. Por unidad: valor de cada unidad. Desde: valor mínimo del rango. Estado: Disponible o No disponible.',
+                        'En Arzen y Forjatech, Por unidad muestra la administración del ciclo y el despliegue del rango ya descontado.',
+                        'Dto. muestra el descuento de metal del rango: Bronce 5%, Plata 8%, Oro 10% y Platino 12%.',
                     ],
                 ],
                 [
                     'title' => 'Restricciones',
                     'steps' => [
-                        'Producto, Código, Nombre, Tipo y Precio son obligatorios.',
-                        'Esta vista no edita planes existentes.',
+                        'Esta vista no muestra un formulario de nuevo plan.',
+                        'Editar planes actualiza nombre, tipo, duración y periodicidad de los planes locales.',
                         'Un plan solo puede asignarse a licencias del mismo producto.',
+                        'Los planes de Zentra / Centra se leen del catálogo comercial de ese producto.',
                     ],
                 ],
             ],
         ],
         'empresas' => [
             'title' => 'Cómo usar Empresas',
-            'intro' => 'Empresas reúne en una sola grilla las compañías contratadas de Zentra, Arzen y Forjatech. Gestionar abre el resumen, el perfil y el expediente de cada una.',
+            'intro' => 'Empresas reúne en una grilla compacta las compañías de Centra, Arzen y Forjatech. Cada fila muestra empresa y NIT, paquete, contratado, estado y Gestionar.',
             'sections' => [
                 [
                     'title' => 'Orden de uso',
@@ -107,6 +115,7 @@ function panel_help_catalog(): array
                         'Cree la empresa antes de una licencia o un subdominio.',
                         'Use Crear empresa para el alta. En cada fila, Gestionar abre la ficha completa.',
                         'Al guardar una ficha enlazada, el producto queda con los mismos datos.',
+                        'En Resumen, Ampliar cupo permite contratar Arzen o Forjatech si la empresa todavía no lo tiene.',
                     ],
                 ],
                 [
@@ -123,9 +132,10 @@ function panel_help_catalog(): array
                     'title' => 'Restricciones',
                     'steps' => [
                         'El correo se guarda en minúsculas.',
-                        'La grilla muestra en la misma tabla a SJ Seguridad, Arzen, Forjatech y las fichas del panel.',
-                        'Soporte, en la ficha de una empresa de seguridad, entra al panel de esa empresa.',
+                        'La grilla muestra Empresa con el NIT, Paquete, Contratado, Estado y Gestionar.',
+                        'Soporte, en la ficha, entra de inmediato al panel de esa empresa. Si la instalación está mal configurada, el aviso enumera cada falla y pide contactar al administrador.',
                         'Al guardar el perfil, la ficha enlazada del producto queda con los mismos datos.',
+                        'Integraciones API solo aparece si la empresa tiene Centra contratado.',
                     ],
                 ],
             ],
@@ -232,59 +242,48 @@ function panel_help_catalog(): array
         ],
         'soporte' => [
             'title' => 'Cómo usar Soporte',
-            'intro' => 'Soporte lista los subdominios reservados, ajusta licencia cuando el producto lo permite y entra a Arzen, Nápoles o Forjatech con una sesión firmada.',
+            'intro' => 'Soporte se abre desde la ficha de la empresa. El ingreso entra de inmediato al panel de esa empresa, sin un módulo intermedio.',
             'sections' => [
                 [
                     'title' => 'Orden de uso',
                     'steps' => [
-                        'Abra Soporte. Solo un superadministrador ve este módulo.',
-                        'El listado muestra cada subdominio reservado en la tabla.',
-                        'Revise instalación, producto, host, empresa, licencia y marca blanca.',
-                        'Pulse Abrir en la fila. Eso entra al detalle; todavía no inicia la sesión en el producto.',
-                        'Si falta el secreto SSO, la ruta /soporte/acceso o el host no responde, el detalle indica qué falta.',
-                        'En Arzen, Nápoles o Forjatech, si el SSO está completo, pulse Ingresar como soporte para abrir la sesión.',
-                        'Al terminar, use Volver a WCodex dentro de la instalación.',
+                        'Abra Empresas y pulse Gestionar en la empresa.',
+                        'En la ficha, pulse Soporte. Entra de inmediato a esa empresa.',
+                        'Al terminar, salga del modo soporte para volver a la ficha.',
                     ],
                 ],
                 [
-                    'title' => 'Qué se puede cambiar',
+                    'title' => 'Si no puede entrar',
                     'steps' => [
-                        'Arzen: estado, fin de prueba, vencimiento, etiqueta, notas y marca blanca.',
-                        'Forjatech: estado y vencimiento del tenant.',
-                        'Zentra: solo consulta. Su licencia se administra en el producto.',
-                    ],
-                ],
-                [
-                    'title' => 'Restricciones',
-                    'steps' => [
-                        'Soporte y el alta de cuentas del panel no aparecen para roles que no son superadmin.',
-                        'El ingreso automático está habilitado para Arzen, Nápoles y Forjatech.',
-                        'El token dura 90 segundos, se usa una vez y exige que el host coincida con la instalación.',
-                        'Abrir no crea el subdominio ni el certificado. Si el host no está publicado, el SSO no puede completar el ingreso.',
+                        'El aviso lista cada falla de configuración, sin códigos ni detalle técnico.',
+                        'Comuníquese con el administrador para corregir esas fallas.',
                     ],
                 ],
             ],
         ],
         'usuarios' => [
             'title' => 'Cómo usar Usuarios',
-            'intro' => 'Usuarios es un solo módulo. Arriba están las cuentas de las empresas. Debajo, Acceso al panel, con las cuentas que entran a WCodex.',
+            'intro' => 'Usuarios lista las cuentas que entran al panel de WCodex. Las cuentas de las empresas y de cada subdominio se quedan en su producto.',
             'sections' => [
                 [
                     'title' => 'Orden de uso',
                     'steps' => [
-                        'El listado de arriba busca, crea y edita usuarios de las empresas del producto.',
-                        'Solo un superadministrador ve Acceso al panel, debajo de ese listado.',
-                        'Complete Nombre, Correo, Clave y Rol, y pulse Crear usuario del panel.',
-                        'Entregue el correo y la clave por un canal seguro. La persona ingresa en el login del panel.',
+                        'El listado muestra solo usuarios del panel, tomados de las cuentas de acceso a WCodex.',
+                        'Solo un superadministrador puede crear, editar o archivar esas cuentas.',
+                        'Pulse Crear, complete los datos, asigne empresas y guarde.',
+                        'Editar abre el mismo formulario. Ver historial muestra las acciones de esa cuenta.',
+                        'Archivar deja la cuenta inactiva. No borra el historial.',
                     ],
                 ],
                 [
                     'title' => 'Campos',
                     'steps' => [
-                        'Nombre: nombre visible de la persona.',
-                        'Correo: debe ser válido y único. Se guarda en minúsculas.',
-                        'Clave: mínimo 10 caracteres.',
+                        'Nombre completo, tipo y número de documento.',
+                        'Correo personal: login del panel. Debe ser válido y único.',
+                        'Correo de soporte: obligatorio para el rol Soporte.',
+                        'Clave: mínimo 10 caracteres. En edición puede dejarse vacía.',
                         'Rol: Soporte, Ventas o Superadministrador.',
+                        'Empresas asignadas: el usuario solo entra a esas empresas, salvo el superadministrador.',
                     ],
                 ],
                 [
@@ -300,14 +299,14 @@ function panel_help_catalog(): array
         ],
         'comercial' => [
             'title' => 'Cómo usar Comercial',
-            'intro' => 'Comercial arma la propuesta, la cotización y la presentación comercial.',
+            'intro' => 'Comercial arma la propuesta, la cotización y la presentación de Centra, Arzen y Forjatech.',
             'sections' => [
                 [
                     'title' => 'Orden de uso',
                     'steps' => [
-                        'Abra Propuesta comercial para el PDF con los planes.',
-                        'Abra Cotización para un plan personalizado y su total.',
-                        'Abra Presentación comercial para el PowerPoint.',
+                        'Abra Propuesta comercial, complete fecha, ciudad, dirigido a, asunto, textos y presentador, y descargue el PDF.',
+                        'Abra Cotización, elija uno, dos o los tres productos, indique cantidades y descargue el PDF.',
+                        'Abra Presentación comercial para las láminas del producto elegido.',
                     ],
                 ],
                 [
@@ -315,6 +314,7 @@ function panel_help_catalog(): array
                     'steps' => [
                         'Comercial no registra pagos. El cobro está en Pagos.',
                         'Los precios salen del catálogo de Planes.',
+                        'Centra cotiza Accesos, Supervisión, Indexación y Observatorio. Arzen cotiza armas. Forjatech cotiza Estándar o Taller.',
                     ],
                 ],
             ],
@@ -342,14 +342,15 @@ function panel_help_catalog(): array
         ],
         'apis' => [
             'title' => 'Cómo usar APIs',
-            'intro' => 'APIs administra las llaves de integración de cada empresa. La solicitud nace en el producto y la entrega se hace desde WCodex.',
+            'intro' => 'APIs administra las llaves de integración de cada empresa con Centra: manuales, alta, consulta, regeneración y revocación.',
             'sections' => [
                 [
                     'title' => 'Orden de uso',
                     'steps' => [
-                        'Revise las solicitudes pendientes de cada empresa.',
-                        'Cree la llave con los permisos pedidos.',
-                        'Entregue la llave por el mismo canal de la solicitud.',
+                        'Abra el Manual de API Key o el Manual de Integración si necesita el detalle.',
+                        'Pulse Nueva API, elija usuario y permisos, y cree la key.',
+                        'Use Ver API y el icono de copiar cuando necesite volver a copiar la key.',
+                        'Regenere si la key se perdió. Revoque cuando termine la integración.',
                     ],
                 ],
                 [
@@ -363,14 +364,15 @@ function panel_help_catalog(): array
         ],
         'documentos' => [
             'title' => 'Cómo usar Documentos',
-            'intro' => 'Documentos guarda el corpus legal, las versiones y los expedientes de aceptación.',
+            'intro' => 'Documentos es el módulo nativo de WCodex. El header muestra Normativa, TRD y Expedientes. Debajo van los KPIs en una fila y los accesos rápidos de Centra, Arzen y Forjatech.',
             'sections' => [
                 [
                     'title' => 'Orden de uso',
                     'steps' => [
-                        'Revise el documento y su versión vigente.',
-                        'Publique una versión nueva cuando el texto cambie.',
-                        'El expediente de la empresa muestra qué aceptó y cuándo.',
+                        'Use Normativa, TRD o Expedientes en el header.',
+                        'En Normativa revise el documento vigente y publique una versión nueva cuando el texto cambie.',
+                        'En Expedientes abra el expediente de la empresa para ver aceptación y documentos legales.',
+                        'Los accesos de Arzen y Forjatech listan documentos de armas y de órdenes.',
                     ],
                 ],
                 [
@@ -408,7 +410,10 @@ function panel_help_catalog(): array
 
 function panel_help_page(string $here, string $platformPath = ''): string
 {
-    if ($here === 'personal') {
+    if ($platformPath === '') {
+        $platformPath = (string) ($_GET['path'] ?? '');
+    }
+    if ($here === 'personal' || $here === 'usuarios') {
         return 'usuarios';
     }
     if ($here === 'catalogos') {
@@ -423,7 +428,7 @@ function panel_help_page(string $here, string $platformPath = ''): string
     if (str_starts_with($platformPath, '/admin/pricing')) {
         return 'planes';
     }
-    if (str_starts_with($platformPath, '/admin/comercial')) {
+    if ($here === 'comercial' || str_starts_with($platformPath, '/admin/comercial')) {
         return 'comercial';
     }
     if (str_starts_with($platformPath, '/admin/documents/expedientes') || str_starts_with($platformPath, '/billing')) {
@@ -456,8 +461,11 @@ function panel_help_for(string $page): ?array
 function panel_help_css(): string
 {
     return '<style id="wcodex-help">'
-        .'.help-edge{position:fixed;top:50%;right:0;z-index:76;transform:translateY(-50%);display:flex;align-items:center;justify-content:center;width:28px;min-height:92px;margin:0;padding:10px 0;border:1px solid #e4ddd2;border-right:0;border-radius:8px 0 0 8px;background:#8a6232;color:#fff;cursor:pointer;box-shadow:-2px 0 8px rgba(28,25,21,.16);font:12px/1 sans-serif;letter-spacing:.08em;writing-mode:vertical-rl;text-orientation:mixed}'
-        .'.help-edge:focus{outline:2px solid #1c1915;outline-offset:2px}'
+        .'button.help-edge{position:fixed;top:50%;right:0;z-index:76;transform:translateY(-50%);box-sizing:border-box;display:flex;align-items:center;justify-content:center;width:22px;min-width:22px;height:auto;min-height:0;margin:0;padding:8px 0;border:0;border-radius:5px 0 0 5px;background:#8a6232;color:#fff;cursor:pointer;box-shadow:none;font:600 14px/1 sans-serif;letter-spacing:.04em;writing-mode:vertical-rl;text-orientation:mixed;white-space:nowrap;overflow:visible;-webkit-font-smoothing:antialiased}'
+        .'body.help-lock button.help-edge{display:none}'
+        .'button.help-edge:hover{background:#6f4e28}'
+        .'button.help-edge:focus{outline:none}'
+        .'button.help-edge:focus-visible{outline:1px solid #f0e2cc;outline-offset:-3px}'
         .'.help-drawer{position:fixed;inset:0;z-index:80}'
         .'.help-drawer[hidden]{display:none}'
         .'.help-drawer__backdrop{position:absolute;inset:0;background:rgba(28,25,21,.35)}'

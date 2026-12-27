@@ -31,212 +31,320 @@ function support_panel_url(): string
 
 function require_superadmin(array $user): void
 {
-    if (($user['role'] ?? '') !== 'superadmin') {
+    if (!in_array(($user['role'] ?? ''), ['superadmin', 'support'], true)) {
         http_response_code(403);
-        layout('Soporte', '<p class="err">Solo un superadministrador puede usar el módulo de soporte.</p>', $user);
+        layout('Soporte', '<p class="err">Solo superadministrador o soporte pueden entrar a una empresa.</p>', $user);
         exit;
     }
 }
 
+function company_support_url(int $customerId, string $product = ''): string
+{
+    $url = '/index.php?p=soporte&ficha='.$customerId;
+    if ($product !== '') {
+        $url .= '&producto='.rawurlencode($product);
+    }
+
+    return $url;
+}
+
+function customer_zentra_company_id(int $customerId): int
+{
+    foreach (customer_source_links($customerId) as $link) {
+        $database = mb_strtolower((string) ($link['source_database'] ?? ''));
+        $table = mb_strtolower((string) ($link['source_table'] ?? ''));
+        if (($database === 'zentra' || $database === 'centra') && $table === 'security_companies') {
+            return (int) ($link['source_key'] ?? 0);
+        }
+    }
+
+    return 0;
+}
+
+function company_support_installation(int $customerId, string $product): ?array
+{
+    $kind = installation_kind_for_product($product);
+    foreach (installations_catalog() as $installation) {
+        if ((int) ($installation['customer_id'] ?? 0) !== $customerId) {
+            continue;
+        }
+        if ($product === '' || (string) $installation['kind'] === $kind || (string) $installation['kind'] === $product) {
+            return $installation;
+        }
+    }
+
+    return null;
+}
+
+function support_unique_gaps(array $gaps): array
+{
+    $clean = [];
+    foreach ($gaps as $gap) {
+        $gap = trim((string) $gap);
+        if ($gap !== '' && !in_array($gap, $clean, true)) {
+            $clean[] = $gap;
+        }
+    }
+
+    return $clean;
+}
+
+function support_gaps_html(array $gaps): string
+{
+    $items = '';
+    foreach (support_unique_gaps($gaps) as $gap) {
+        $items .= '<li>'.e($gap).'</li>';
+    }
+
+    return '<div class="card support-gaps">'
+        .'<p>No puedes dar soporte porque se está presentando una falla de:</p>'
+        .'<ul>'.$items.'</ul>'
+        .'<p>Comunícate con el administrador para que solucione estos problemas.</p>'
+        .'</div>';
+}
+
+function support_show_gaps(array $user, int $customerId, array $gaps): never
+{
+    $back = $customerId > 0
+        ? '<p><a href="'.e(company_ficha_url($customerId)).'">Volver a la ficha</a></p>'
+        : '<p><a href="'.e(platform_url('/admin/companies')).'">Volver a Empresas</a></p>';
+    layout('Soporte', support_gaps_html($gaps).$back, $user);
+    exit;
+}
+
+function support_fail(array $user, int $customerId, string $message): never
+{
+    support_show_gaps($user, $customerId, [$message]);
+}
+
+function support_diagnose_zentra(int $zentraCompanyId): array
+{
+    $gaps = [];
+    $access = zentra_base_url();
+    if ($access === '') {
+        $gaps[] = 'falta el link de acceso';
+    } else {
+        $probe = support_http_probe($access.'/');
+        if (! $probe['reachable']) {
+            $gaps[] = 'el acceso de la empresa no responde';
+        }
+    }
+
+    if (! database_exists('zentra')) {
+        $gaps[] = 'la base de la empresa no está disponible';
+    } else {
+        $rows = zentra_rows('SELECT id FROM zentra.security_companies WHERE id = '.$zentraCompanyId.' AND deleted_at IS NULL LIMIT 1');
+        if ($rows === []) {
+            $gaps[] = 'la empresa no está definida en Centra';
+        }
+    }
+
+    if (trim(sync_secret()) === '') {
+        $gaps[] = 'faltan las credenciales de acceso de soporte';
+    }
+
+    if ($gaps === [] && ! zentra_ensure_platform_session()) {
+        $gaps[] = 'no se pudo iniciar la sesión de soporte';
+    }
+
+    return support_unique_gaps($gaps);
+}
+
+function support_diagnose_installation(int $customerId, string $product): array
+{
+    $gaps = [];
+    $installation = company_support_installation($customerId, $product);
+    if ($installation === null) {
+        $gaps[] = 'falta el link de acceso';
+        $gaps[] = 'la instalación de la empresa no está definida';
+
+        return $gaps;
+    }
+
+    $url = trim((string) ($installation['url'] ?? ''));
+    $host = trim((string) ($installation['host'] ?? ''));
+    if ($url === '' || $host === '') {
+        $gaps[] = 'falta el link de acceso';
+    }
+
+    $database = trim((string) ($installation['database'] ?? ''));
+    if ($database === '' || ! database_exists($database)) {
+        $gaps[] = 'la base de la empresa no está disponible';
+    }
+
+    if (! ($installation['sso'] ?? false)) {
+        $gaps[] = 'el ingreso de soporte no está configurado para esta empresa';
+    }
+
+    if (support_secret() === '') {
+        $gaps[] = 'faltan las credenciales de soporte';
+    }
+
+    if (trim(env_value('WCODEX_PANEL_URL') ?: env_value('APP_URL')) === '') {
+        $gaps[] = 'falta la dirección de retorno del panel';
+    }
+
+    $productEnv = support_product_env_path($installation);
+    if ($productEnv === '') {
+        $gaps[] = 'falta la configuración de acceso de la instalación';
+    } else {
+        $productVars = support_read_env_file($productEnv);
+        $productSecret = trim((string) ($productVars['WCODEX_SSO_SECRET'] ?? ''));
+        if ($productSecret === '') {
+            $gaps[] = 'faltan las credenciales de soporte en la instalación';
+        } elseif (support_secret() !== '' && ! hash_equals(support_secret(), $productSecret)) {
+            $gaps[] = 'las credenciales de soporte no coinciden';
+        }
+        if (trim((string) ($productVars['WCODEX_PANEL_URL'] ?? '')) === '') {
+            $gaps[] = 'falta la dirección de retorno en la instalación';
+        }
+    }
+
+    if ($url !== '') {
+        $baseProbe = support_http_probe(rtrim($url, '/').'/');
+        if (! $baseProbe['reachable']) {
+            $gaps[] = 'el acceso de la empresa no responde';
+        }
+        $routeProbe = support_http_probe(rtrim($url, '/').'/soporte/acceso/wcodex-probe');
+        if (! $routeProbe['reachable']) {
+            $gaps[] = 'no se pudo comprobar el ingreso de soporte';
+        } elseif ($routeProbe['status'] === 404) {
+            $gaps[] = 'falta la ruta de ingreso de soporte';
+        }
+    }
+
+    return support_unique_gaps($gaps);
+}
+
+function support_diagnose(int $customerId): array
+{
+    $product = company_selected_product($customerId);
+    $zentraCompanyId = customer_zentra_company_id($customerId);
+    $links = customer_source_links($customerId);
+
+    if (in_array($product, ['arzen', 'napoles', 'forjatech'], true)) {
+        $gaps = [];
+        if ($links === []) {
+            $gaps[] = 'falta el enlace de la empresa con el producto';
+        }
+
+        return support_unique_gaps(array_merge($gaps, support_diagnose_installation($customerId, $product)));
+    }
+
+    if ($zentraCompanyId < 1) {
+        $gaps = ['falta el enlace de la empresa con Centra'];
+        if ($links === []) {
+            $gaps[] = 'la empresa no tiene un producto configurado';
+        }
+        $installation = company_support_installation($customerId, 'zentra');
+        if ($installation === null || trim((string) ($installation['url'] ?? '')) === '') {
+            $gaps[] = 'falta el link de acceso';
+        } else {
+            $probe = support_http_probe(rtrim((string) $installation['url'], '/').'/');
+            if (! $probe['reachable']) {
+                $gaps[] = 'el acceso de la empresa no responde';
+            }
+        }
+
+        return support_unique_gaps($gaps);
+    }
+
+    return support_diagnose_zentra($zentraCompanyId);
+}
+
+function zentra_csrf_token(): string
+{
+    foreach (['/admin/dashboard', '/company/dashboard'] as $path) {
+        $page = zentra_http('GET', zentra_base_url().$path, ['Accept: text/html']);
+        if (preg_match('/<meta name="csrf-token" content="([^"]+)"/', (string) $page['body'], $match) === 1) {
+            return html_entity_decode($match[1], ENT_QUOTES);
+        }
+    }
+
+    return '';
+}
+
+function zentra_enter_company_support(array $user, int $customerId, int $zentraCompanyId): never
+{
+    if ($zentraCompanyId < 1 || !zentra_ensure_platform_session()) {
+        support_fail($user, $customerId, 'no se pudo iniciar la sesión de soporte');
+    }
+
+    $token = zentra_csrf_token();
+    if ($token === '') {
+        support_fail($user, $customerId, 'no se pudo preparar el ingreso de soporte');
+    }
+
+    $response = zentra_http(
+        'POST',
+        zentra_base_url().'/admin/companies/'.$zentraCompanyId.'/enter',
+        [
+            'Accept: text/html',
+            'Content-Type: application/x-www-form-urlencoded',
+            'Referer: '.zentra_base_url().'/admin/companies/'.$zentraCompanyId,
+        ],
+        http_build_query(['_token' => $token])
+    );
+
+    if (!in_array((int) $response['status'], [301, 302, 303, 307, 308], true)) {
+        support_fail($user, $customerId, 'la empresa no aceptó el ingreso de soporte');
+    }
+
+    $location = zentra_header_value($response['headers'], 'Location');
+    $path = (string) (parse_url($location, PHP_URL_PATH) ?: '/company/dashboard');
+    if (!str_starts_with($path, '/company')) {
+        $path = '/company/dashboard';
+    }
+
+    redirect_url(platform_url($path));
+}
+
 function page_soporte(array $user): void
+{
+    try {
+        page_soporte_run($user);
+    } catch (Throwable) {
+        support_show_gaps($user, (int) ($_GET['ficha'] ?? 0), ['ocurrió un problema al preparar el ingreso de soporte']);
+    }
+}
+
+function page_soporte_run(array $user): void
 {
     require_superadmin($user);
 
-    $tenantId = (string) ($_GET['tenant'] ?? '');
-    if ($tenantId !== '') {
-        page_soporte_detalle($user, $tenantId);
-
-        return;
+    $customerId = (int) ($_GET['ficha'] ?? 0);
+    if ($customerId < 1) {
+        $tenantId = (string) ($_GET['tenant'] ?? '');
+        $installation = $tenantId !== '' ? installation_by_id($tenantId) : null;
+        $customerId = (int) ($installation['customer_id'] ?? 0);
+    }
+    if ($customerId < 1) {
+        redirect_url(platform_url('/admin/companies'));
     }
 
-    $body = '<p class="note">Soporte de plataforma. El listado sale de los subdominios reservados. La licencia y la marca blanca se administran aquí. El ingreso a cada instalación usa un token firmado.</p>';
-    $installations = installations_catalog();
-    if ($installations === []) {
-        $body .= '<p class="note">No hay subdominios reservados. Reserve un host en Subdominios para abrirlo desde aquí.</p>';
-        layout('Soporte', $body, $user);
-
-        return;
+    staff_require_customer_access($user, $customerId);
+    $customer = customer_row($customerId);
+    if ($customer === null) {
+        redirect_url(platform_url('/admin/companies'));
     }
 
-    $body .= '<table><tr><th>Instalación</th><th>Producto</th><th>Host</th><th>Cliente</th><th>Licencia</th><th>Marca blanca</th><th></th></tr>';
-
-    foreach ($installations as $installation) {
-        $snapshot = installation_snapshot($installation);
-        $status = $snapshot['available'] ? e($snapshot['license_status']) : e($snapshot['error'] ?: 'No disponible');
-        $white = $snapshot['white_label_supported'] ? ($snapshot['white_label'] ? 'Sí' : 'No') : 'No aplica';
-        $client = $snapshot['client_name'] !== '—' ? $snapshot['client_name'] : ($installation['customer_name'] !== '' ? $installation['customer_name'] : '—');
-        $body .= '<tr>'
-            .'<td>'.e($installation['title']).'</td>'
-            .'<td>'.e($installation['product']).'</td>'
-            .'<td>'.e($installation['hostname']).'</td>'
-            .'<td>'.e($client).'</td>'
-            .'<td>'.$status.'</td>'
-            .'<td>'.e($white).'</td>'
-            .'<td><a class="dash-link" href="/index.php?p=soporte&amp;tenant='.e($installation['id']).'">Abrir <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg></a></td>'
-            .'</tr>';
+    $gaps = support_diagnose($customerId);
+    if ($gaps !== []) {
+        support_show_gaps($user, $customerId, $gaps);
     }
 
-    $body .= '</table>';
-    layout('Soporte', $body, $user);
-}
+    $product = company_selected_product($customerId);
+    $zentraCompanyId = customer_zentra_company_id($customerId);
+    if ($zentraCompanyId > 0 && !in_array($product, ['arzen', 'napoles', 'forjatech'], true)) {
+        zentra_enter_company_support($user, $customerId, $zentraCompanyId);
+    }
 
-function page_soporte_detalle(array $user, string $tenantId): void
-{
-    $installation = installation_by_id($tenantId);
+    $installation = company_support_installation($customerId, $product);
     if ($installation === null) {
-        redirect('soporte');
+        support_show_gaps($user, $customerId, ['falta el link de acceso', 'la instalación de la empresa no está definida']);
     }
 
-    $notice = '';
-    $ssoGaps = support_sso_gaps($installation);
-    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-        csrf_check();
-        $action = (string) ($_POST['action'] ?? '');
-        if ($action === 'licencia') {
-            $notice = support_update_license($installation);
-        }
-        if ($action === 'ingresar') {
-            if ($ssoGaps !== []) {
-                $notice = support_sso_gap_notice($ssoGaps);
-            } else {
-                support_enter_installation($installation);
-            }
-        }
-    }
-
-    $snapshot = installation_snapshot($installation);
-    $body = $notice;
-    $body .= '<p><a href="/index.php?p=soporte">Volver al listado</a></p>';
-    $whiteLabel = $snapshot['white_label_supported'] ? ($snapshot['white_label'] ? 'Sí' : 'No') : 'No aplica';
-    $body .= '<div class="card detail-grid">'
-        .'<div class="detail-item"><span>Instalación</span><b>'.e($installation['title']).'</b></div>'
-        .'<div class="detail-item"><span>Producto</span><b>'.e($installation['product']).'</b></div>'
-        .'<div class="detail-item"><span>Host</span><b>'.e($installation['hostname']).'</b></div>'
-        .'<div class="detail-item"><span>Acceso</span><b>'.e($installation['url']).'</b></div>'
-        .'<div class="detail-item"><span>Cliente</span><b>'.e($snapshot['client_name']).'</b></div>'
-        .'<div class="detail-item"><span>Correo</span><b>'.e($snapshot['client_email']).'</b></div>'
-        .'<div class="detail-item"><span>Ciudad</span><b>'.e($snapshot['client_city']).'</b></div>'
-        .'<div class="detail-item"><span>Licencia</span><b>'.e($snapshot['license_status']).'</b></div>'
-        .'<div class="detail-item"><span>Inicio / prueba</span><b>'.e($snapshot['license_starts']).'</b></div>'
-        .'<div class="detail-item"><span>Vence</span><b>'.e($snapshot['license_ends']).'</b></div>'
-        .'<div class="detail-item"><span>Marca blanca</span><b>'.e($whiteLabel).'</b></div>';
-    if ($snapshot['error'] !== '') {
-        $body .= '<p class="err">'.e($snapshot['error']).'</p>';
-    }
-    $body .= '</div>';
-
-    if ($installation['kind'] === 'arzen' && $snapshot['available']) {
-        $license = $snapshot['license'] ?? [];
-        $status = (string) ($license['status'] ?? 'active');
-        $body .= '<h2>Licencia</h2><form class="card" method="post"><input type="hidden" name="csrf" value="'.e(csrf_token()).'"><input type="hidden" name="action" value="licencia">'
-            .'<div class="form-grid">'
-            .select_field('status', 'Estado', support_status_option('trial', 'Prueba', $status).support_status_option('active', 'Activa', $status).support_status_option('suspended', 'Suspendida', $status).support_status_option('expired', 'Expirada', $status))
-            .'<div class="field"><label for="trial_ends_at">Fin de prueba</label><input id="trial_ends_at" type="datetime-local" name="trial_ends_at" value="'.e(support_datetime_local($license['trial_ends_at'] ?? null)).'"></div>'
-            .'<div class="field"><label for="expires_at">Vence</label><input id="expires_at" type="datetime-local" name="expires_at" value="'.e(support_datetime_local($license['expires_at'] ?? null)).'"></div>'
-            .field_value('company_label', 'Etiqueta del cliente', (string) ($license['company_label'] ?? ''))
-            .'<div class="field"><label for="notes">Notas internas</label><input id="notes" name="notes" value="'.e((string) ($license['notes'] ?? '')).'"></div>'
-            .'<div class="field field-check"><label><input type="checkbox" name="white_label_enabled" value="1" style="width:auto"'.($snapshot['white_label'] ? ' checked' : '').'> Marca blanca habilitada</label></div>'
-            .'<p class="form-actions"><button type="submit">Guardar licencia</button></p></div></form>';
-    }
-
-    if ($installation['kind'] === 'forjatech' && $snapshot['available'] && is_array($snapshot['license'])) {
-        $tenant = $snapshot['license'];
-        $body .= '<h2>Licencia</h2><form class="card" method="post"><input type="hidden" name="csrf" value="'.e(csrf_token()).'"><input type="hidden" name="action" value="licencia">'
-            .'<div class="form-grid cols-2">'
-            .select_field('status', 'Estado', support_status_option('active', 'Activa', (string) $tenant['status']).support_status_option('suspended', 'Suspendida', (string) $tenant['status']))
-            .'<div class="field"><label for="license_ends_at">Vence</label><input id="license_ends_at" type="date" name="license_ends_at" value="'.e((string) ($tenant['license_ends_at'] ?? '')).'"></div>'
-            .'<p class="form-actions"><button type="submit">Guardar licencia</button></p></div></form>';
-    }
-
-    if ($ssoGaps !== []) {
-        $body .= support_sso_gap_notice($ssoGaps);
-    } elseif ($installation['sso'] && $snapshot['available']) {
-        $body .= '<form method="post"><input type="hidden" name="csrf" value="'.e(csrf_token()).'"><input type="hidden" name="action" value="ingresar">'
-            .'<p><button type="submit">Ingresar como soporte</button></p></form>';
-    } elseif ($installation['sso'] && ! $snapshot['available']) {
-        $body .= '<p class="err">No se puede ingresar como soporte: la base de la instalación no está disponible.</p>';
-    }
-
-    layout('Soporte · '.$installation['title'], $body, $user);
-}
-
-function support_status_option(string $value, string $label, string $current): string
-{
-    return '<option value="'.e($value).'"'.($current === $value ? ' selected' : '').'>'.e($label).'</option>';
-}
-
-function field_value(string $name, string $label, string $value): string
-{
-    return '<div class="field"><label for="'.$name.'">'.e($label).'</label><input id="'.$name.'" name="'.$name.'" value="'.e($value).'"></div>';
-}
-
-function support_datetime_local(mixed $value): string
-{
-    if (! is_string($value) || $value === '') {
-        return '';
-    }
-    $time = strtotime($value);
-
-    return $time ? date('Y-m-d\TH:i', $time) : '';
-}
-
-function support_update_license(array $installation): string
-{
-    if (! database_exists($installation['database'])) {
-        return '<p class="err">La base de la instalación no está disponible.</p>';
-    }
-
-    $pdo = product_pdo();
-    $db = $installation['database'];
-
-    if ($installation['kind'] === 'arzen') {
-        $status = (string) ($_POST['status'] ?? '');
-        if (! in_array($status, ['trial', 'active', 'suspended', 'expired'], true)) {
-            return '<p class="err">Estado de licencia no válido.</p>';
-        }
-        $trial = trim((string) ($_POST['trial_ends_at'] ?? ''));
-        $expires = trim((string) ($_POST['expires_at'] ?? ''));
-        $white = isset($_POST['white_label_enabled']) ? 1 : 0;
-        $label = trim((string) ($_POST['company_label'] ?? ''));
-        $notes = trim((string) ($_POST['notes'] ?? ''));
-
-        $existing = $pdo->query('SELECT id FROM `'.$db.'`.licenses ORDER BY id LIMIT 1')->fetch();
-        if ($existing) {
-            $statement = $pdo->prepare('UPDATE `'.$db.'`.licenses SET status = ?, trial_ends_at = ?, expires_at = ?, white_label_enabled = ?, company_label = ?, notes = ?, updated_at = NOW() WHERE id = ?');
-            $statement->execute([
-                $status,
-                $trial !== '' ? date('Y-m-d H:i:s', strtotime($trial)) : null,
-                $expires !== '' ? date('Y-m-d H:i:s', strtotime($expires)) : null,
-                $white,
-                $label !== '' ? $label : null,
-                $notes !== '' ? $notes : null,
-                $existing['id'],
-            ]);
-        } else {
-            $statement = $pdo->prepare('INSERT INTO `'.$db.'`.licenses (status, trial_ends_at, expires_at, white_label_enabled, company_label, notes, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, NOW(), NOW())');
-            $statement->execute([
-                $status,
-                $trial !== '' ? date('Y-m-d H:i:s', strtotime($trial)) : null,
-                $expires !== '' ? date('Y-m-d H:i:s', strtotime($expires)) : null,
-                $white,
-                $label !== '' ? $label : null,
-                $notes !== '' ? $notes : null,
-            ]);
-        }
-
-        return '<p class="ok">Licencia actualizada.</p>';
-    }
-
-    if ($installation['kind'] === 'forjatech') {
-        $status = ($_POST['status'] ?? '') === 'suspended' ? 'suspended' : 'active';
-        $ends = trim((string) ($_POST['license_ends_at'] ?? ''));
-        $statement = $pdo->prepare('UPDATE `'.$db.'`.tenants SET status = ?, license_ends_at = ? WHERE id = (SELECT id FROM (SELECT id FROM `'.$db.'`.tenants ORDER BY name LIMIT 1) AS t)');
-        $statement->execute([$status, $ends !== '' ? $ends : null]);
-
-        return '<p class="ok">Licencia actualizada.</p>';
-    }
-
-    return '<p class="err">Esta instalación no admite cambio de licencia desde el panel.</p>';
+    support_enter_installation($installation, $customerId);
 }
 
 function support_sso_gap_notice(array $gaps): string
@@ -370,14 +478,18 @@ function support_sso_gaps(array $installation): array
     return $gaps;
 }
 
-function support_enter_installation(array $installation): never
+function support_enter_installation(array $installation, int $customerId = 0): never
 {
     if (! $installation['sso'] || support_secret() === '' || support_sso_gaps($installation) !== []) {
-        redirect('soporte');
+        $user = current_user() ?? ['role' => 'superadmin', 'name' => 'WCodex'];
+        support_show_gaps($user, $customerId, support_diagnose($customerId) ?: ['la configuración de soporte está incompleta']);
     }
 
     $user = current_user();
     $now = time();
+    $returnUrl = $customerId > 0
+        ? support_panel_url().company_ficha_url($customerId)
+        : support_panel_url().'/index.php?p=empresas';
     $token = support_issue_token([
         'iss' => 'wcodex',
         'aud' => $installation['kind'] === 'forjatech' ? 'forjatech' : 'arzen',
@@ -386,7 +498,7 @@ function support_enter_installation(array $installation): never
         'staff_id' => (int) ($user['id'] ?? 0),
         'staff_email' => (string) ($user['email'] ?? ''),
         'staff_name' => (string) ($user['name'] ?? ''),
-        'return_url' => support_panel_url().'/index.php?p=soporte&tenant='.$installation['id'],
+        'return_url' => $returnUrl,
         'iat' => $now,
         'exp' => $now + 90,
         'jti' => bin2hex(random_bytes(16)),

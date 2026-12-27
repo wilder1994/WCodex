@@ -5,9 +5,15 @@ Panel corporativo de WCodex (`wcodex.cloud`) y landing pública.
 ## Estructura
 
 - `htdocs/`: entrada pública. En local, `index.php` carga `panel/panel.php`. `router.php` sirve el panel con `php -S`.
-- `panel/`: aplicación del panel (login de staff, productos, empresas, licencias, subdominios, usuarios y soporte).
+- `panel/`: aplicación del panel (login de staff, productos, empresas, licencias, subdominios, usuarios, comercial, APIs y documentos).
 - `panel/zentra-console.php`: sirve el panel unificado y reescribe las vistas de plataforma.
 - `panel/sync.php`: sincroniza la ficha de empresa con Zentra, Arzen, Nápoles y Forjatech.
+- `panel/apis.php`: APIs de Centra, alineadas con el módulo de Integraciones API.
+- `panel/documentos.php`: Documentos nativo de Normativa, TRD, expedientes y documentos de Arzen y Forjatech.
+- `panel/comercial.php` y `panel/comercial-pdf.php`: propuesta, cotización y presentación de Centra, Arzen y Forjatech.
+- `panel/company-ficha.php`, `panel/company-docs.php` y `panel/company-plan.php`: ficha, expediente y cambio de plan.
+- `panel/staff-users.php`: usuarios del panel.
+- `panel/support.php`: ingreso de soporte desde la ficha, con diagnóstico amigable.
 - `panel/docs/sesion-unificacion-wcodex.md`: cierre de la unificación, las fusiones y la interfaz.
 - `panel/.env`: configuración local o del servidor. No se versiona.
 - `panel/help.php`: ayudas contextuales de cada módulo autenticado.
@@ -19,7 +25,27 @@ Las vistas autenticadas usan densidad compacta: cabecera más baja, tablas con m
 
 El pie es fijo, con una sola línea: **WCodex Innovation Software Solution**. En el panel autenticado usa `.panel-foot`; en la landing, `.dock`. Ambos tienen `min-height: 36px` y el cuerpo deja espacio inferior para no tapar el contenido.
 
-La landing pública mantiene su propio estilo. El menú autenticado es uno solo: Inicio, Productos, Empresas, Licencias, Subdominios, Soporte, Planes, Comercial, Pagos, APIs, Documentos, Usuarios, Descargas y Ajustes. La flecha del borde izquierdo oculta el menú.
+La landing pública mantiene su propio estilo. El menú autenticado es uno solo: Inicio, Productos, Empresas, Licencias, Subdominios, Planes, Comercial, Pagos, APIs, Documentos, Usuarios, Descargas y Ajustes. La flecha del borde izquierdo oculta el menú. Soporte ya no es un destino del menú: se entra desde la ficha de la empresa.
+
+## Empresas
+
+La grilla es compacta. Columnas: Empresa con NIT, Paquete, Contratado, Estado y Gestionar. Gestionar es texto café, sin botón. Todas las empresas usan las mismas pestañas. Integraciones API solo aparece si la empresa tiene Centra.
+
+## Comercial
+
+Comercial arma propuesta, cotización y presentación para Centra, Arzen y Forjatech. La propuesta pide fecha, ciudad, dirigido a, asunto, textos y presentador. La cotización permite uno, dos o los tres productos. Vista previa abre el PDF en un modal con cierre y descarga.
+
+## APIs
+
+APIs replica Integraciones API de Centra: manuales, Nueva API, grilla, generar, regenerar, revocar y Ver API. Ver API muestra la key completa y el icono de copiar. En HTTP local el copiado usa un respaldo cuando el navegador bloquea `navigator.clipboard`.
+
+## Documentos
+
+Documentos es nativo. El header conserva el título y, en la misma línea, Normativa, TRD y Expedientes. Debajo van los cuatro KPIs en una fila y, después, los accesos rápidos en una fila: Normativa, TRD y Expedientes comerciales de Centra, documentos de armas de Arzen y documentos de órdenes de Forjatech. Normativa lista globales y contratos por plan, con versión, vigencia, texto, hash y Editar / versionar. TRD muestra serie, subserie, retención, días, disposición y base legal. Expedientes lista suscriptores y abre el detalle con documentos legales y aceptación.
+
+## Soporte
+
+Soporte entra desde la ficha, sin pasar por un listado intermedio. Si la empresa está mal configurada, el aviso enumera cada falla y pide contactar al administrador. No muestra códigos ni trazas.
 
 ## Ayudas contextuales
 
@@ -43,9 +69,7 @@ La reserva no crea DNS, vhost ni certificado.
 
 ## Soporte centralizado
 
-El módulo **Soporte** es solo para `superadmin`. Lista las instalaciones desde la tabla `subdomains`, no desde un catálogo fijo de cuatro entradas. Cada fila muestra el host reservado, el producto, el cliente y la licencia leída en la base de producto cuando está disponible.
-
-**Abrir** entra al detalle de esa fila (`index.php?p=soporte&tenant={id}`), donde `{id}` es el identificador del subdominio.
+El ingreso de soporte sale de la ficha de la empresa. Ya no hay un listado intermedio en el menú. El SSO sigue firmando el token con `SUPPORT_SSO_SECRET`.
 
 Los slugs conocidos (`arzen`, `napoles`, `zentra`, `forjatech`) resuelven host, URL y base con `ARZEN_*`, `NAPOLES_*`, `ZENTRA_*` y `FORJATECH_*`. Un slug nuevo usa el hostname reservado y, en local, HTTP.
 
@@ -61,12 +85,12 @@ En el detalle de una instalación Arzen el superadministrador edita estado (`tri
 
 ### SSO de soporte con token firmado
 
-1. El superadministrador pulsa **Ingresar como soporte**.
+1. Desde la ficha, el usuario pulsa **Soporte**.
 2. El panel firma un token HMAC-SHA256 con `SUPPORT_SSO_SECRET`. El payload incluye emisor, audiencia, host, staff, URL de retorno, vigencia de 90 segundos y un `jti` de un solo uso.
 3. El navegador abre `{url_instalacion}/soporte/acceso/{token}`.
 4. La instalación valida el token, inicia la sesión de soporte y muestra **Volver a WCodex**.
 
-El ingreso automático está habilitado para Arzen, Nápoles y Forjatech. Si falta `SUPPORT_SSO_SECRET`, `WCODEX_SSO_SECRET`, la URL del panel, el host no responde o no existe la ruta `/soporte/acceso`, **Abrir** muestra en el detalle qué falta. Zentra se consulta desde el mismo listado; su detalle indica que el SSO no aplica a ese producto.
+El ingreso automático está habilitado para Centra, Arzen, Nápoles y Forjatech. Si falta configuración, el aviso enumera cada falla y pide contactar al administrador.
 
 ## Automatización de subdominios
 
