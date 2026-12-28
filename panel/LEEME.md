@@ -58,6 +58,14 @@ APIs sigue la estructura de Centra: manuales, Nueva API, grilla, generar, regene
 
 Documentos es nativo. El header lleva Normativa, TRD y Expedientes. Los KPIs van en una fila y los accesos rápidos, también en una fila, cubren Centra, Arzen y Forjatech.
 
+## Favicon, login y soporte
+
+El favicon de WCodex está en `htdocs/favicon.ico` y `htdocs/favicon.svg`. Landing, planes públicos, login, ayudas y panel lo declaran en el `<head>`. `zentra-console.php` quita el favicon de Zentra del HTML reescrito y pone el de WCodex.
+
+El login de WCodex solo acepta `staff_users`. El login de Zentra solo acepta usuarios de Zentra. Un usuario de WCodex no entra por Zentra. El súper admin de Zentra se queda en Zentra. Las cookies de sesión no usan el dominio padre.
+
+El soporte se hace desde WCodex, con el login de WCodex. En la ficha, Soporte entra a la instalación con elevación de súper admin. No se habilita un login de soporte de WCodex dentro de Zentra.
+
 ## Soporte
 
 - `support.php`: ingreso desde la ficha, diagnóstico amigable y token SSO.

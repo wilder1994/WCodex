@@ -183,6 +183,7 @@ function page_public_product_plans(string $productKey): void
         : public_local_plan_cards_html($product);
 
     echo '<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">';
+    echo wcodex_favicon_html();
     echo '<title>Planes de '.e($product['title']).' · WCodex</title>';
     echo '<style>
       :root{--ink:#1c1915;--gold:#8a6232;--paper:#f6f1e8}

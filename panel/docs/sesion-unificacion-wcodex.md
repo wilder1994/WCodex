@@ -83,3 +83,11 @@ El cobro de Forjatech sigue pendiente. El dominio `arcen.wcodex.cloud` no cambia
 La bienvenida pública quedó compacta: carrusel arriba, bloque **Cómo empezar** y siete mini tarjetas en una fila (Acceso, Supervisión, Observatorio, Indexación, Armerías, Armamento y Control de armamento) con ícono y **Conoce más**. Los planes ya no van embebidos en esa vista. **Conoce más** abre `?p=planes-producto&producto=...` con los niveles Bronce, Plata, Oro y Platino del catálogo existente.
 
 Ajustes tiene tres pestañas: General, Tipos de documentos y Carrusel. Carrusel muestra tarjetas con vista previa, Editar y Quitar, más Volver en dorado y Crear. Crear y Editar abren un modal con dropzone: clic abre el explorador, arrastrar y soltar funciona, y el selector nativo no queda visible. Las diapositivas viven en `landing_carousel_slides`. La ayuda recomienda video 16:9, 1920 × 1080 px o 1280 × 720 px, porque el carrusel usa ancho completo, mitad del alto y recorte `cover`.
+
+## Favicon, aislamiento de login y soporte del 27 de diciembre de 2026
+
+WCodex tiene favicon propio en `htdocs/favicon.ico` y `htdocs/favicon.svg`. Las páginas públicas y el panel dejan de usar el favicon de Zentra.
+
+El login queda aislado por subdominio. Zentra autentica solo usuarios de Zentra. WCodex autentica solo `staff_users`. El súper admin que entra por Zentra permanece en Zentra. La ruta `/admin` ya no redirige a `wcodex.cloud`. La URL intended de otro host se descarta. Las cookies de sesión quedan ligadas al host.
+
+Decisión de soporte: el personal de WCodex no inicia sesión en Zentra para dar soporte. Entra a WCodex, abre la ficha y usa el módulo de soporte con elevación de súper admin en la instalación. No se implementa login cruzado entre subdominios.

@@ -510,8 +510,14 @@ function zentra_rewrite_html(string $html): string
 
     $base = zentra_base_url();
     $html = str_replace(
-        ['href="/build/', 'src="/build/', 'href="/favicon', 'src="/favicon'],
-        ['href="'.$base.'/build/', 'src="'.$base.'/build/', 'href="'.$base.'/favicon', 'src="'.$base.'/favicon'],
+        ['href="/build/', 'src="/build/'],
+        ['href="'.$base.'/build/', 'src="'.$base.'/build/'],
+        $html
+    );
+    $html = preg_replace('/<link\b[^>]*rel=["\'][^"\']*icon[^"\']*["\'][^>]*>/i', '', $html) ?? $html;
+    $html = str_replace(
+        [$base.'/favicon.ico', $base.'/favicon.svg', $base.'/favicon'],
+        ['/favicon.ico', '/favicon.svg', '/favicon.ico'],
         $html
     );
     $html = str_replace(
@@ -554,9 +560,9 @@ function zentra_rewrite_html(string $html): string
     $html = wcodex_disable_centra_platform_map($html);
 
     if (str_contains($html, '</head>')) {
-        $html = str_replace('</head>', $theme.'</head>', $html);
+        $html = str_replace('</head>', wcodex_favicon_html().$theme.'</head>', $html);
     } else {
-        $html = $theme.$html;
+        $html = wcodex_favicon_html().$theme.$html;
     }
     $footer = '<footer class="panel-foot">WCodex Innovation Software Solution</footer>';
     if (str_contains($html, '</body>')) {

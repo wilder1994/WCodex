@@ -57,6 +57,7 @@ function page_landing(): void
     }
 
     echo '<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">';
+    echo wcodex_favicon_html();
     echo '<title>WCodex · Software para operar</title>';
     echo '<meta name="description" content="WCodex diseña software para empresas. Zentra para supervisión y Manejo de armamento para el taller.">';
     echo '<style>

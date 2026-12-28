@@ -732,11 +732,18 @@ function platform_shell_sidebar(array $user, string $here): string
     return $html;
 }
 
+function wcodex_favicon_html(): string
+{
+    return '<link rel="icon" href="/favicon.ico" sizes="any">'
+        .'<link rel="icon" href="/favicon.svg" type="image/svg+xml">';
+}
+
 function layout(string $title, string $body, ?array $user, string $subtitle = '', string $stageLead = '', string $headerActions = ''): void
 {
     $here = $_GET['p'] ?? 'dashboard';
     $isDashboard = $here === 'resumen-comercial';
     echo '<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">';
+    echo wcodex_favicon_html();
     echo '<title>'.e($title).' · WCodex</title>';
     echo '<style>
       :root{--ink:#1c1915;--paper:#f6f3ee;--line:#e4ddd2;--gold:#8a6232}
@@ -2065,6 +2072,9 @@ require __DIR__.'/zentra-console.php';
 
 $https = (! empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off');
 session_set_cookie_params([
+    'lifetime' => 0,
+    'path' => '/',
+    'domain' => '',
     'httponly' => true,
     'secure' => $https,
     'samesite' => 'Lax',

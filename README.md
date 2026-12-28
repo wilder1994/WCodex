@@ -4,7 +4,7 @@ Panel corporativo de WCodex (`wcodex.cloud`) y landing pública.
 
 ## Estructura
 
-- `htdocs/`: entrada pública. En local, `index.php` carga `panel/panel.php`. `router.php` sirve el panel con `php -S`.
+- `htdocs/`: entrada pública. En local, `index.php` carga `panel/panel.php`. `router.php` sirve el panel con `php -S`. El favicon propio es `htdocs/favicon.ico` y `htdocs/favicon.svg`.
 - `panel/`: aplicación del panel (login de staff, productos, empresas, licencias, subdominios, usuarios, comercial, APIs y documentos).
 - `panel/zentra-console.php`: sirve el panel unificado y reescribe las vistas de plataforma.
 - `panel/sync.php`: sincroniza la ficha de empresa con Zentra, Arzen, Nápoles y Forjatech.
@@ -61,6 +61,14 @@ APIs replica Integraciones API de Centra: manuales, Nueva API, grilla, generar, 
 ## Documentos
 
 Documentos es nativo. El header conserva el título y, en la misma línea, Normativa, TRD y Expedientes. Debajo van los cuatro KPIs en una fila y, después, los accesos rápidos en una fila: Normativa, TRD y Expedientes comerciales de Centra, documentos de armas de Arzen y documentos de órdenes de Forjatech. Normativa lista globales y contratos por plan, con versión, vigencia, texto, hash y Editar / versionar. TRD muestra serie, subserie, retención, días, disposición y base legal. Expedientes lista suscriptores y abre el detalle con documentos legales y aceptación.
+
+## Favicon, login y soporte
+
+WCodex usa solo su favicon: `htdocs/favicon.ico` y `htdocs/favicon.svg`. La bienvenida, los planes públicos, el login y el panel autenticado apuntan a esos archivos. El HTML de Zentra que el panel reescribe también recibe el favicon de WCodex.
+
+Cada subdominio autentica solo a sus usuarios. El login de Zentra consulta la base de Zentra. El login de WCodex consulta `staff_users`. Un correo de WCodex en el login de Zentra recibe credenciales inválidas. Tras autenticar, Zentra permanece en `zentra.wcodex.cloud` (`/admin/dashboard` para el súper admin). Las cookies de sesión son del host actual, sin dominio padre `.wcodex.cloud`.
+
+El personal de soporte entra a WCodex con el login de WCodex. Desde la ficha de la empresa abre el módulo de soporte, que eleva la sesión de súper admin en la instalación. No hay login cruzado de soporte en Zentra, Arzen ni Forjatech.
 
 ## Soporte
 
