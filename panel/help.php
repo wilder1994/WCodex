@@ -386,12 +386,15 @@ function panel_help_catalog(): array
         ],
         'ajustes' => [
             'title' => 'Cómo usar Ajustes',
-            'intro' => 'Ajustes concentra la configuración del panel de plataforma.',
+            'intro' => 'Ajustes concentra la configuración del panel de plataforma, incluido el carrusel de la bienvenida.',
             'sections' => [
                 [
                     'title' => 'Orden de uso',
                     'steps' => [
-                        'Abra Ajustes y revise cada bloque de configuración.',
+                        'Abra Ajustes y use las pestañas General, Tipos de documentos y Carrusel.',
+                        'General y Tipos de documentos conservan los ajustes originales.',
+                        'En Carrusel, Editar abre el modal de la diapositiva y Crear da de alta una nueva.',
+                        'Videos del carrusel: use relación 16:9. Medida ideal 1920 × 1080 px (también sirve 1280 × 720 px). El carrusel ocupa el ancho completo y la mitad del alto de la pantalla (mínimo 300 px). En escritorio el marco es más ancho que 16:9, así que los lados del video se ven completos; si hay recorte, es arriba y abajo. Deje el contenido importante al centro. En pantallas estrechas el marco es más alto y puede recortar los lados: deje margen a izquierda y derecha.',
                         'Guarde solo el bloque que cambió.',
                         'Las cuentas que entran a WCodex se crean en Usuarios, en Acceso al panel.',
                     ],
@@ -440,7 +443,7 @@ function panel_help_page(string $here, string $platformPath = ''): string
     if (str_starts_with($platformPath, '/admin/users')) {
         return 'usuarios';
     }
-    if (str_starts_with($platformPath, '/admin/settings')) {
+    if ($here === 'ajustes' || str_starts_with($platformPath, '/admin/settings')) {
         return 'ajustes';
     }
     if ($here === 'dashboard' || $here === 'plataforma' || $here === 'zentra' || $platformPath === '/admin/dashboard' || $platformPath === '/admin') {

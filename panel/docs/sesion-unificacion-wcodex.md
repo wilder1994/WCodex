@@ -77,3 +77,9 @@ Estos ajustes quedaron en el código local del panel:
 - **Documentos.** Módulo nativo. El header muestra Normativa, TRD y Expedientes. Los KPIs van en una fila y los accesos rápidos, también en una fila, cubren Centra, Arzen y Forjatech. Normativa, TRD y expediente replican campos, listados y acciones de Centra.
 
 El cobro de Forjatech sigue pendiente. El dominio `arcen.wcodex.cloud` no cambia.
+
+## Bienvenida, planes públicos y carrusel del 27 de diciembre de 2026
+
+La bienvenida pública quedó compacta: carrusel arriba, bloque **Cómo empezar** y siete mini tarjetas en una fila (Acceso, Supervisión, Observatorio, Indexación, Armerías, Armamento y Control de armamento) con ícono y **Conoce más**. Los planes ya no van embebidos en esa vista. **Conoce más** abre `?p=planes-producto&producto=...` con los niveles Bronce, Plata, Oro y Platino del catálogo existente.
+
+Ajustes tiene tres pestañas: General, Tipos de documentos y Carrusel. Carrusel muestra tarjetas con vista previa, Editar y Quitar, más Volver en dorado y Crear. Crear y Editar abren un modal con dropzone: clic abre el explorador, arrastrar y soltar funciona, y el selector nativo no queda visible. Las diapositivas viven en `landing_carousel_slides`. La ayuda recomienda video 16:9, 1920 × 1080 px o 1280 × 720 px, porque el carrusel usa ancho completo, mitad del alto y recorte `cover`.

@@ -17,6 +17,11 @@ Panel corporativo de WCodex (`wcodex.cloud`) y landing pública.
 - `panel/docs/sesion-unificacion-wcodex.md`: cierre de la unificación, las fusiones y la interfaz.
 - `panel/.env`: configuración local o del servidor. No se versiona.
 - `panel/help.php`: ayudas contextuales de cada módulo autenticado.
+- `panel/landing.php`: bienvenida pública con carrusel y tarjetas de producto.
+- `panel/landing-carousel.php`: diapositivas del carrusel, persistencia y Ajustes.
+- `panel/public-plans.php`: páginas públicas de planes por producto.
+- `panel/sql/local-landing-carousel.sql`: tabla `landing_carousel_slides`.
+- `htdocs/js/platform-map.js`: mapa de Google del resumen de plataforma.
 - `panel/docs/`: notas operativas del panel.
 
 ## Interfaz del panel
@@ -26,6 +31,20 @@ Las vistas autenticadas usan densidad compacta: cabecera más baja, tablas con m
 El pie es fijo, con una sola línea: **WCodex Innovation Software Solution**. En el panel autenticado usa `.panel-foot`; en la landing, `.dock`. Ambos tienen `min-height: 36px` y el cuerpo deja espacio inferior para no tapar el contenido.
 
 La landing pública mantiene su propio estilo. El menú autenticado es uno solo: Inicio, Productos, Empresas, Licencias, Subdominios, Planes, Comercial, Pagos, APIs, Documentos, Usuarios, Descargas y Ajustes. La flecha del borde izquierdo oculta el menú. Soporte ya no es un destino del menú: se entra desde la ficha de la empresa.
+
+## Bienvenida y planes públicos
+
+La bienvenida (`/` o `?p=inicio`) muestra el carrusel arriba. Debajo va el bloque **Cómo empezar** con el texto introductorio y siete mini tarjetas en una fila horizontal: Acceso, Supervisión, Observatorio, Indexación, Armerías, Armamento y Control de armamento. Cada tarjeta tiene ícono y **Conoce más**.
+
+**Conoce más** abre la página pública del producto: `/index.php?p=planes-producto&producto=acceso|supervision|observatorio|indexacion|armerias|armamento|control`. Esas páginas muestran los niveles Bronce, Plata, Oro y Platino del catálogo ya guardado. Los planes ya no van embebidos en la bienvenida. El catálogo autenticado sigue en `?p=planes`.
+
+El carrusel ocupa el ancho completo y la mitad del alto de la pantalla, con mínimo de 300 px. Las diapositivas se leen de `landing_carousel_slides`. El marco usa `object-fit: cover`. Para video se recomienda 16:9, ideal 1920 × 1080 px o 1280 × 720 px, con el contenido importante al centro.
+
+## Ajustes
+
+Ajustes tiene tres pestañas: General, Tipos de documentos y Carrusel. General y Tipos de documentos conservan el radio de revistas y el catálogo de tipos. Debajo del encabezado están **Volver** en dorado y **Crear**.
+
+Carrusel lista tarjetas con vista previa, **Editar** y **Quitar**. Crear y Editar abren un modal. El archivo se sube con un dropzone: el clic abre el explorador, se puede arrastrar y soltar, y el selector nativo no queda visible. Las diapositivas se guardan en base de datos. En local la tabla está en `panel/sql/local-landing-carousel.sql`. Los archivos nuevos quedan en `media/carousel/`.
 
 ## Empresas
 

@@ -2,66 +2,58 @@
 
 declare(strict_types=1);
 
+/**
+ * @return list<array{key: string, title: string}>
+ */
+function landing_product_cards(): array
+{
+    return [
+        ['key' => 'supervision', 'title' => 'Supervisión'],
+        ['key' => 'observatorio', 'title' => 'Observatorio'],
+        ['key' => 'indexacion', 'title' => 'Indexación'],
+        ['key' => 'armerias', 'title' => 'Armerías'],
+        ['key' => 'armamento', 'title' => 'Armamento'],
+        ['key' => 'control', 'title' => 'Control de armamento'],
+        ['key' => 'acceso', 'title' => 'Acceso'],
+    ];
+}
+
+function landing_icon(string $key): string
+{
+    $paths = [
+        'acceso' => '<path d="M15 7a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"/><path d="M4 19c1.6-3.2 4-5 8-5s6.4 1.8 8 5"/><path d="M17 11h4v8h-4"/>',
+        'supervision' => '<circle cx="12" cy="12" r="3"/><path d="M4 12c2.2-4.4 5-6.5 8-6.5S17.8 7.6 20 12c-2.2 4.4-5 6.5-8 6.5S6.2 16.4 4 12Z"/>',
+        'observatorio' => '<path d="M12 4v3"/><path d="M12 17v3"/><path d="M4 12h3"/><path d="M17 12h3"/><circle cx="12" cy="12" r="4"/>',
+        'indexacion' => '<path d="M7 4h8l4 4v12H7z"/><path d="M15 4v4h4"/><path d="M9 12h6"/><path d="M9 16h6"/>',
+        'armerias' => '<path d="M4 18h16"/><path d="M6 18V9l6-4 6 4v9"/><path d="M10 18v-5h4v5"/>',
+        'armamento' => '<path d="M4 14h11l5-3v6l-5-3H4z"/><path d="M7 14v4"/><path d="M10 11V8"/>',
+        'control' => '<rect x="5" y="4" width="14" height="16" rx="2"/><path d="M8 9h8"/><path d="M8 13h8"/><path d="M8 17h5"/>',
+    ];
+    $path = $paths[$key] ?? $paths['acceso'];
+
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'.$path.'</svg>';
+}
+
 function page_landing(): void
 {
     $signedIn = current_user();
-    $products = db()->query('SELECT id, code, name FROM products ORDER BY id')->fetchAll();
-    $planColumns = panel_has_column('plans', 'billing_unit')
-        ? 'product_id, name, plan_type, price_cents, currency, duration_days, billing_cycle, billing_unit, price_per_unit_cents'
-        : 'product_id, name, plan_type, price_cents, currency, duration_days, billing_cycle';
-    $plans = db()->query('SELECT '.$planColumns.' FROM plans WHERE is_active = 1 ORDER BY name')->fetchAll();
-    $byProduct = [];
-    foreach ($plans as $plan) {
-        $byProduct[(int) $plan['product_id']][] = $plan;
-    }
-    $cards = [
-        'forjatech' => [
-            'title' => 'Manejo de armamento',
-            'text' => 'El taller de armería: órdenes, clientes y la licencia del taller en un solo lugar.',
-            'image' => '/media/wcodex-hero-armory.jpg',
-        ],
-        'zentra' => [
-            'title' => 'Zentra',
-            'text' => 'Supervisión de campo, accesos y observatorio para la empresa de seguridad.',
-            'image' => '/media/wcodex-hero-supervision.jpg',
-        ],
-        'arzen' => [
-            'title' => 'Arzen',
-            'text' => 'La operación de la empresa en su propio sitio, con su marca.',
-            'image' => '/media/wcodex-hero-software.jpg',
-        ],
-    ];
-    $cycles = ['month' => 'al mes', 'year' => 'al año', 'once' => 'pago único'];
-    $cardHtml = '';
-    $planHtml = '';
-    foreach ($products as $product) {
-        $code = (string) $product['code'];
-        $copy = $cards[$code] ?? [
-            'title' => (string) $product['name'],
-            'text' => 'Producto de software de WCodex.',
-            'image' => '/media/wcodex-hero-software.jpg',
-        ];
-        $anchor = 'planes-'.$code;
-        $cardHtml .= '<a class="product" href="#'.$anchor.'">'
-            .'<img src="'.e($copy['image']).'" alt="">'
-            .'<span><strong>'.e($copy['title']).'</strong><em>'.e($copy['text']).'</em></span></a>';
-        $rows = $byProduct[(int) $product['id']] ?? [];
-        $planHtml .= '<section class="plans" id="'.$anchor.'"><h2>'.e($copy['title']).'</h2>';
-        if ($rows === []) {
-            $planHtml .= '<p class="empty">Este producto todavía no tiene planes publicados.</p>';
-        } else {
-            $planHtml .= '<ul>';
-            foreach ($rows as $plan) {
-                $cycle = $cycles[$plan['billing_cycle']] ?? (string) $plan['billing_cycle'];
-                $price = money((int) $plan['price_cents']).' '.$cycle;
-                if (!empty($plan['billing_unit']) && isset($plan['price_per_unit_cents']) && $plan['price_per_unit_cents'] !== null) {
-                    $price = money((int) $plan['price_per_unit_cents']).' por '.$plan['billing_unit'].' '.$cycle;
-                }
-                $planHtml .= '<li><b>'.e($plan['name']).'</b><span>'.e($plan['plan_type']).' · '.e($price).'</span></li>';
-            }
-            $planHtml .= '</ul>';
+    $slideHtml = '';
+    $slideIndex = 0;
+    foreach (landing_carousel_public_slides() as $slide) {
+        $html = landing_carousel_slide_html($slide, $slideIndex === 0);
+        if ($html === '') {
+            continue;
         }
-        $planHtml .= '</section>';
+        $slideHtml .= $html;
+        $slideIndex++;
+    }
+    $productHtml = '';
+    foreach (landing_product_cards() as $card) {
+        $productHtml .= '<a class="product-card" href="'.e(public_plan_url($card['key'])).'">'
+            .'<span class="product-icon">'.landing_icon($card['key']).'</span>'
+            .'<strong>'.e($card['title']).'</strong>'
+            .'<em>Conoce más</em>'
+            .'</a>';
     }
 
     echo '<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">';
@@ -70,7 +62,7 @@ function page_landing(): void
     echo '<style>
       :root{--ink:#f6f1e8;--gold:#d7a15a;--line:rgba(255,255,255,.16)}
       *{box-sizing:border-box} body{margin:0;color:var(--ink);background:#120e0b;font:17px/1.5 Georgia,serif}
-      body{padding-bottom:36px}
+      body{padding-bottom:56px}
       a{color:inherit} header{position:absolute;z-index:3;inset:0 0 auto 0;display:flex;justify-content:space-between;align-items:center;padding:16px 7vw}
       .mark{letter-spacing:.04em;font-weight:700;text-decoration:none}
       .enter{background:var(--gold);color:#1b130c;text-decoration:none;padding:10px 16px;border-radius:999px;font:14px/1 sans-serif}
@@ -85,31 +77,31 @@ function page_landing(): void
       .copy p{margin:0;font-size:14px;line-height:1.35}
       .controls{position:absolute;z-index:3;left:7vw;bottom:16px;display:flex;gap:8px}
       .controls button{background:transparent;color:#fff;border:1px solid var(--line);width:36px;height:36px;border-radius:50%;cursor:pointer}
-      .wrap{padding:36px 7vw 28px} h2{font-size:28px;margin:0 0 6px}
-      .lead{max-width:680px;color:#d9cbb8;margin:0;font-size:15px}
-      .products{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:16px}
-      .product{display:block;text-decoration:none;background:#1c1612;border:1px solid var(--line);overflow:hidden}
-      .product img{width:100%;height:140px;object-fit:cover;display:block}
-      .product span{display:block;padding:8px 12px 10px}
-      .product strong{display:block;font-size:16px;line-height:1.2} .product em{display:block;margin-top:2px;font-style:normal;color:#d9cbb8;font-size:13px;line-height:1.3}
-      .plan-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:22px;align-items:start}
-      .plans{margin:0;scroll-margin-top:16px} .plans h2{font-size:20px} .plans ul{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:8px}
-      .plans li{display:flex;flex-direction:column;gap:2px;padding:8px 10px;border:1px solid var(--line);background:#1c1612;font-size:14px}
-      .plans li span{color:#d9cbb8} .empty{color:#d9cbb8;margin:8px 0 0;font-size:14px}
+      .wrap{padding:22px 5vw 28px}
+      .section-kicker{letter-spacing:.2em;text-transform:uppercase;font:11px/1 sans-serif;color:var(--gold);margin:0 0 6px}
+      .wrap h2{font-size:clamp(22px,3vw,30px);line-height:1.05;margin:0 0 8px}
+      .lead{max-width:760px;color:#d9cbb8;margin:0;font-size:14px}
+      .intro-block{margin:0 0 16px}
+      .product-grid{display:flex;gap:10px;overflow-x:auto;padding-bottom:4px}
+      .product-card{display:flex;flex:1 1 0;flex-direction:column;align-items:flex-start;gap:8px;min-width:108px;min-height:118px;padding:12px 10px;border-radius:14px;background:#f6f1e8;color:#1c1915;text-decoration:none;border:1px solid #efe4d2;box-shadow:0 8px 18px rgba(0,0,0,.22);transition:transform .2s ease,box-shadow .2s ease}
+      .product-card:hover,.product-card:focus-visible{transform:translateY(-3px);box-shadow:0 12px 22px rgba(0,0,0,.3)}
+      .product-icon{display:flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:8px;background:#1c1915;color:#d7a15a}
+      .product-icon svg{width:16px;height:16px}
+      .product-card strong{font-size:13px;line-height:1.2}
+      .product-card em{margin-top:auto;font:11px/1 sans-serif;letter-spacing:.08em;text-transform:uppercase;font-style:normal;color:#8a6232}
       .dock{position:fixed;z-index:6;left:0;right:0;bottom:0;min-height:36px;display:flex;justify-content:center;align-items:center;padding:8px 7vw;background:#0c0907;border-top:2px solid var(--gold);white-space:nowrap}
       .dock span{font:13px/1.2 sans-serif;letter-spacing:.08em;color:var(--gold)}
-      @media (max-width:720px){.plan-row{grid-template-columns:1fr}}
-      @media (prefers-reduced-motion:reduce){.slide{transition:none}}
+      @media (max-width:720px){.product-card{min-width:132px}}
+      @media (prefers-reduced-motion:reduce){.slide,.product-card{transition:none}}
     </style></head><body>';
     $panel = $signedIn ? '/index.php?p=dashboard' : '/index.php?p=login';
     $panelLabel = $signedIn ? 'Ir al panel' : 'Ingresar';
     echo '<header><a class="mark" href="/">WCodex</a><a class="enter" href="'.$panel.'">'.$panelLabel.'</a></header>';
     echo '<section class="stage" aria-roledescription="carrusel" aria-label="WCodex">';
-    echo '<article class="slide on"><video autoplay muted loop playsinline poster="/media/wcodex-hero-software.jpg"><source src="/media/wcodex-hero.mp4" type="video/mp4"></video><div class="veil"></div><div class="copy"><p class="kicker">Desarrollo de software</p><h1>Software para operar la empresa.</h1><p>WCodex diseña productos que una empresa usa todos los días: supervisión, taller y la marca de cada cliente.</p></div></article>';
-    echo '<article class="slide"><img src="/media/wcodex-hero-supervision.jpg" alt=""><div class="veil"></div><div class="copy"><p class="kicker">Zentra</p><h1>Supervisión, accesos y observatorio.</h1><p>La operación de la empresa de seguridad, con sus clientes y su gente, en un solo producto.</p></div></article>';
-    echo '<article class="slide"><img src="/media/wcodex-hero-armory.jpg" alt=""><div class="veil"></div><div class="copy"><p class="kicker">Manejo de armamento</p><h1>El taller, con orden.</h1><p>Órdenes, clientes y licencia del taller de armería, listos para quien opera el banco de trabajo.</p></div></article>';
+    echo $slideHtml;
     echo '<div class="controls"><button type="button" data-dir="-1" aria-label="Anterior">‹</button><button type="button" data-dir="1" aria-label="Siguiente">›</button></div></section>';
-    echo '<main class="wrap"><p class="kicker">Productos</p><h2>Elige por dónde empezar.</h2><p class="lead">Cada tarjeta abre los planes de ese producto. Los precios son los que ya están guardados en WCodex.</p><div class="products">'.$cardHtml.'</div><div class="plan-row">'.$planHtml.'</div></main>';
+    echo '<main class="wrap"><section class="intro-block"><p class="section-kicker">Cómo empezar</p><h2>Selecciona un producto o un plan</h2><p class="lead">Elige Acceso, Supervisión, Observatorio, Indexación, Armerías, Armamento o Control de armamento. Pulsa Conoce más en cualquier tarjeta para ver los planes. Cuando tengas el plan, pulsa Ingresar para continuar la compra.</p></section>';
+    echo '<section class="products-block" aria-label="Productos"><div class="product-grid">'.$productHtml.'</div></section></main>';
     echo '<footer class="dock"><span>WCodex Innovation Software Solution</span></footer>';
     echo '<script>
       const slides=[...document.querySelectorAll(".slide")];

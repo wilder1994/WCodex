@@ -32,6 +32,7 @@ function zentra_console_path_for_page(string $page): string
         'pagos' => '/admin/documents/expedientes',
         'documentos' => '/admin/documents',
         'usuarios-zentra' => '/admin/users',
+        'ajustes' => '/admin/settings',
         'ajustes-zentra' => '/admin/settings',
         'descargas-zentra' => '/admin/descargas',
         default => '/admin/dashboard',
@@ -102,7 +103,7 @@ function platform_unified_items(array $user): array
         ['type' => 'link', 'key' => 'documentos', 'label' => 'Documentos', 'href' => '/index.php?p=documentos'],
         ['type' => 'link', 'key' => 'usuarios', 'label' => 'Usuarios', 'href' => '/index.php?p=usuarios'],
         ['type' => 'link', 'key' => 'descargas', 'label' => 'Descargas', 'href' => platform_url('/admin/descargas')],
-        ['type' => 'link', 'key' => 'ajustes', 'label' => 'Ajustes', 'href' => platform_url('/admin/settings')],
+        ['type' => 'link', 'key' => 'ajustes', 'label' => 'Ajustes', 'href' => '/index.php?p=ajustes'],
     ]);
     $items[] = ['type' => 'group', 'label' => 'Instalaciones'];
     foreach (platform_product_items() as $key => $label) {
@@ -147,7 +148,7 @@ function platform_nav_active(array $item, string $here, string $platformPath): b
         return str_starts_with($platformPath, '/admin/descargas');
     }
     if ($key === 'ajustes') {
-        return str_starts_with($platformPath, '/admin/settings');
+        return $here === 'ajustes' || str_starts_with($platformPath, '/admin/settings');
     }
     return $here === $key;
 }
@@ -240,6 +241,51 @@ function wcodex_theme_css(): string
       .wcodex-merge input,.wcodex-merge select{width:100%;padding:8px;border:1px solid #cfc6ba;background:#fff}
       .wcodex-merge .wcodex-merge-actions{grid-column:1/-1}
       .wcodex-merge button{background:#8a6232;color:#fff;border:0;padding:8px 14px;cursor:pointer}
+      .ajustes-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
+      .ajustes-tab{display:inline-flex;align-items:center;padding:6px 12px;border-radius:8px;background:#fff;border:1px solid #e4ddd2;color:#1c1915!important;text-decoration:none;font:12px/1.2 sans-serif;font-weight:600}
+      .ajustes-tab.on,.ajustes-tab:hover{background:#8a6232!important;border-color:#8a6232;color:#fff!important}
+      .ajustes-actions{display:flex;gap:16px;align-items:center;margin:0 0 16px}
+      .ajustes-back{color:#8a6232!important;font:14px/1.2 Georgia,serif;text-decoration:none}
+      .ajustes-back:hover{text-decoration:underline}
+      .ajustes-create{color:#1c1915!important;font:14px/1.2 Georgia,serif;text-decoration:none}
+      .ajustes-create:hover{text-decoration:underline}
+      .carousel-board{margin:0 0 12px}
+      .carousel-card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
+      .carousel-card{background:#fff;border:1px solid #e4ddd2;border-radius:10px;overflow:hidden;display:flex;flex-direction:column}
+      .carousel-card-preview{height:102px;background:#120e0b}
+      .carousel-card-preview video,.carousel-card-preview img{display:block;width:100%;height:102px;object-fit:cover}
+      .carousel-card-meta{padding:8px 10px 4px}
+      .carousel-card-meta strong{display:block;font:13px/1.25 Georgia,serif}
+      .carousel-card-meta span{display:block;margin-top:2px;font:11px/1.2 sans-serif;color:#6d645b}
+      .carousel-card-actions{display:flex;gap:8px;padding:8px 10px 10px;margin-top:auto}
+      .carousel-card-actions form{margin:0}
+      .carousel-card-actions button{background:#8a6232;color:#fff;border:0;padding:5px 10px;cursor:pointer;font:12px/1.2 sans-serif}
+      .carousel-card-actions .carousel-card-remove{background:#fff;color:#1c1915;border:1px solid #e4ddd2}
+      .carousel-empty{margin:0;color:#6d645b}
+      .carousel-modal[hidden]{display:none}
+      .carousel-modal{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;padding:16px}
+      .carousel-modal-backdrop{position:absolute;inset:0;background:rgba(28,25,21,.4)}
+      .carousel-modal-card{position:relative;z-index:1;width:min(36rem,calc(100vw - 32px));max-height:calc(100vh - 48px);overflow:auto;background:#fff;border:1px solid #e4ddd2;padding:14px 16px}
+      .carousel-modal-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 10px}
+      .carousel-modal-head h3{margin:0;font:16px/1.25 Georgia,serif}
+      .carousel-modal .form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px}
+      .carousel-modal .carousel-span,.carousel-modal .form-actions,.carousel-modal .carousel-media-help{grid-column:1/-1}
+      .carousel-modal .carousel-media-help{margin:0;font:12px/1.4 sans-serif;color:#5c5348}
+      .carousel-modal label{display:block;font:12px/1.2 sans-serif;margin:0 0 4px}
+      .carousel-modal input,.carousel-modal select,.carousel-modal textarea{width:100%;padding:8px;border:1px solid #cfc6ba;background:#fff}
+      .carousel-modal .carousel-file-input{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;border:0!important;opacity:0!important}
+      .carousel-dropzone{box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:112px;padding:16px;border:2px dashed #cfc6ba;background:#fbf9f6;text-align:center;cursor:pointer}
+      .carousel-dropzone:hover,.carousel-dropzone:focus{border-color:#8a6232;outline:none}
+      .carousel-dropzone.is-drag{border-color:#8a6232;background:#fff8ea}
+      .carousel-dropzone p{margin:0;font:13px/1.3 Georgia,serif;color:#1c1915}
+      .carousel-dropzone span{display:block;margin-top:6px;font:12px/1.3 sans-serif;color:#6d645b}
+      .carousel-dropzone [data-carousel-drop-name]{margin-top:8px;font:12px/1.3 sans-serif;color:#8a6232}
+      .carousel-modal .field-check label{display:flex;align-items:center;gap:6px}
+      .carousel-modal .field-check input{width:auto}
+      .carousel-modal button{background:#8a6232;color:#fff;border:0;padding:6px 12px;cursor:pointer}
+      .carousel-modal .carousel-modal-cancel{background:#fff;color:#1c1915;border:1px solid #e4ddd2}
+      .carousel-board .ok{color:#2d6a3e}
+      .carousel-board .err{color:#8a2b2b}
       header button.lg\:hidden{display:none!important}
       main .grid.grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))!important}
       main .flex-1.min-h-0.rounded-lg{min-height:420px!important;overflow:auto!important}
@@ -383,6 +429,27 @@ function zentra_frame_url(string $path, string $query = ''): string
     return $url;
 }
 
+function wcodex_disable_centra_platform_map(string $html): string
+{
+    if (!str_contains($html, 'id="platform-map"')) {
+        return $html;
+    }
+
+    $html = str_replace(
+        'window.initPlatformMap = initMap;',
+        'window.initPlatformMap = function () {};',
+        $html
+    );
+    $replaced = preg_replace(
+        '/if \(googleMaps\.api_key\) \{\s*const script = document\.createElement\(\'script\'\);\s*script\.src = `https:\/\/maps\.googleapis\.com\/maps\/api\/js\?key=\$\{googleMaps\.api_key\}&callback=initPlatformMap`;\s*script\.async = true;\s*script\.defer = true;\s*window\.initPlatformMap = function \(\) \{\};\s*document\.head\.appendChild\(script\);\s*\} else \{\s*fallbackEl\.classList\.remove\(\'hidden\'\);\s*\}/s',
+        'window.initPlatformMap = function () {};',
+        $html,
+        1
+    );
+
+    return is_string($replaced) ? $replaced : $html;
+}
+
 function zentra_rewrite_html(string $html): string
 {
     $base = zentra_base_url();
@@ -427,35 +494,19 @@ function zentra_rewrite_html(string $html): string
     if ($platformPath === '') {
         $platformPath = $here === 'dashboard' ? '/admin/dashboard' : zentra_console_path_for_page($here);
     }
-    $theme = '<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">'
-        .'<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>'
-        .'<script>
-      window.wcodexZentraMarkers = '.json_encode(['empresa' => $markers, 'clientes' => $clientMarkers], JSON_UNESCAPED_UNICODE).';
-      function wcodexZentraFallbackMap() {
-        var el = document.getElementById("platform-map");
-        if (!el || !window.L || el.dataset.wcodexMap === "1") return;
-        var broken = (el.innerText || "").indexOf("Oops") !== -1 || !el.querySelector(".gm-style");
-        if (!broken) return;
-        el.dataset.wcodexMap = "1";
-        el.innerHTML = "";
-        var map = L.map(el).setView([3.4516, -76.5320], 12);
-        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: "OpenStreetMap" }).addTo(map);
-        var companyPins = window.wcodexZentraMarkers.empresa || [];
-        var clientPins = window.wcodexZentraMarkers.clientes || [];
-        if (companyPins.length === 0 && clientPins.length > 0) {
-          companyPins = [{ latitude: clientPins[0].latitude, longitude: clientPins[0].longitude, trade_name: "SJ Seguridad" }];
-        }
-        companyPins.forEach(function (pin) {
-          L.marker([parseFloat(pin.latitude), parseFloat(pin.longitude)]).addTo(map).bindPopup(pin.trade_name || pin.legal_name || "Empresa");
-        });
-        clientPins.forEach(function (pin) {
-          L.circleMarker([parseFloat(pin.latitude), parseFloat(pin.longitude)], { radius: 7, color: "#8a6232" }).addTo(map).bindPopup(pin.name || "Cliente");
-        });
-      }
-      window.gm_authFailure = wcodexZentraFallbackMap;
-      setTimeout(wcodexZentraFallbackMap, 1800);
-    </script>'
-        .wcodex_theme_css();
+    $maps = company_maps_config();
+    $theme = wcodex_theme_css();
+    if (str_contains($html, 'id="platform-map"')) {
+        $theme = '<script>window.wcodexPlatformMaps = '.json_encode([
+            'apiKey' => $maps['apiKey'],
+            'center' => $maps['center'],
+            'zoom' => $maps['zoom'],
+            'empresa' => $markers,
+            'clientes' => $clientMarkers,
+        ], JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT).';</script>'
+            .'<script src="/js/platform-map.js?v=1" defer></script>'
+            .$theme;
+    }
 
     $base = zentra_base_url();
     $html = str_replace(
@@ -484,7 +535,23 @@ function zentra_rewrite_html(string $html): string
         );
         $html = is_string($replaced) ? $replaced : $html;
     }
+    $html = preg_replace(
+        '/<button\b[^>]*\bpanel-sidebar-toggle\b[^>]*>.*?<\/button>/is',
+        '',
+        $html
+    ) ?? $html;
+    $html = preg_replace(
+        '/@media[^{]+\{(?:[^{}]|\s)*\.panel-sidebar-toggle[^{]*\{[^{}]*\}(?:[^{}]|\s)*\}/',
+        '',
+        $html
+    ) ?? $html;
+    $html = preg_replace(
+        '/[^{}]*\.panel-sidebar-toggle[^{]*\{[^{}]*\}/',
+        '',
+        $html
+    ) ?? $html;
     $html = wcodex_inject_unified_sections($html, $user, $here, $platformPath);
+    $html = wcodex_disable_centra_platform_map($html);
 
     if (str_contains($html, '</head>')) {
         $html = str_replace('</head>', $theme.'</head>', $html);
@@ -679,6 +746,9 @@ function wcodex_inject_unified_sections(string $html, array $user, string $here,
     }
     if ($platformPath === '/admin/users') {
         $html = wcodex_inject_before_main_end($html, wcodex_usuarios_personal_html($user));
+    }
+    if (str_starts_with($platformPath, '/admin/settings')) {
+        $html = wcodex_ajustes_rewrite($html);
     }
 
     return $html;

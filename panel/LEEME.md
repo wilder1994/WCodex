@@ -5,8 +5,11 @@ Aplicación PHP del panel. `panel.php` carga entorno, sesión, landing, ayudas y
 ## Archivos
 
 - `panel.php`: login, layout, módulos comerciales y reserva de subdominios.
-- `landing.php`: portada pública.
-- `help.php`: ayudas contextuales por módulo. El botón Ayuda sale por el borde derecho.
+- `landing.php`: portada pública con carrusel, texto de cómo empezar y mini tarjetas de producto.
+- `landing-carousel.php`: diapositivas editables, dropzone y pestaña Carrusel de Ajustes.
+- `public-plans.php`: páginas públicas de planes por producto, con niveles Bronce, Plata, Oro y Platino.
+- `sql/local-landing-carousel.sql`: tabla `landing_carousel_slides`.
+- `help.php`: ayudas contextuales por módulo. El botón Ayuda sale por el borde derecho. La ayuda de Ajustes incluye la medida recomendada de video 16:9.
 - `zentra-console.php`: panel unificado y grilla compacta de Empresas.
 - `sync.php`: sincronización bidireccional de la ficha.
 - `apis.php`: manuales, alta, grilla, generar, regenerar, revocar y Ver API con copiar.
@@ -26,6 +29,10 @@ Las vistas autenticadas usan `body.page-panel`. Inicio añade `page-dashboard`. 
 El pie fijo dice **WCodex Innovation Software Solution**, con altura mínima de 36 px.
 
 Cada sección principal tiene el botón **Ayuda** en el borde derecho, con panel lateral.
+
+## Bienvenida, planes públicos y Ajustes
+
+La bienvenida lee el carrusel desde `landing_carousel_slides`. Las mini tarjetas abren `?p=planes-producto&producto=...`. Ajustes muestra las pestañas General, Tipos de documentos y Carrusel. En Carrusel, Crear y Editar usan un dropzone sin selector nativo visible.
 
 ## Subdominios
 

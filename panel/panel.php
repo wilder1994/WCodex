@@ -2046,7 +2046,9 @@ function page_subdominios(array $user): void
     layout('Subdominios', $body, $user);
 }
 
+require __DIR__.'/landing-carousel.php';
 require __DIR__.'/landing.php';
+require __DIR__.'/public-plans.php';
 require __DIR__.'/help.php';
 require __DIR__.'/support.php';
 require_once __DIR__.'/installations.php';
@@ -2072,6 +2074,10 @@ session_start();
 $page = $_GET['p'] ?? '';
 if ($page === '' || $page === 'inicio') {
     page_landing();
+    exit;
+}
+if ($page === 'planes-producto') {
+    page_public_product_plans((string) ($_GET['producto'] ?? ''));
     exit;
 }
 if ($page === 'salir') {
@@ -2126,6 +2132,7 @@ match ($page) {
     'pagos' => page_company_pagos($user),
     'apis' => page_apis($user),
     'documentos' => page_documentos_wcodex($user),
+    'ajustes' => page_ajustes($user),
     'personal' => page_personal($user),
     'arzen' => page_producto($user, 'arzen'),
     'napoles' => page_producto($user, 'napoles'),
