@@ -520,6 +520,21 @@ function zentra_rewrite_html(string $html): string
         ['/favicon.ico', '/favicon.svg', '/favicon.ico'],
         $html
     );
+    $html = preg_replace(
+        '/<meta name="session-login-url" content="[^"]*">/i',
+        '<meta name="session-login-url" content="/index.php?p=login">',
+        $html
+    ) ?? $html;
+    $html = preg_replace(
+        '/<meta name="session-ping-url" content="[^"]*">/i',
+        '<meta name="session-ping-url" content="/index.php?p=session-ping">',
+        $html
+    ) ?? $html;
+    $html = preg_replace(
+        '/src="[^"]*\/js\/session-watch\.js"/i',
+        'src="/js/session-watch.js"',
+        $html
+    ) ?? $html;
     $html = str_replace(
         ['>Zentra</p>', '— Zentra', 'Panel Plataforma — Zentra'],
         ['>WCodex</p>', '— WCodex', 'Panel Plataforma — WCodex'],

@@ -225,12 +225,56 @@ function csrf_token(): string
     return $_SESSION['csrf'];
 }
 
+function wants_json(): bool
+{
+    $accept = (string) ($_SERVER['HTTP_ACCEPT'] ?? '');
+    $requestedWith = (string) ($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '');
+
+    return str_contains($accept, 'application/json') || strcasecmp($requestedWith, 'XMLHttpRequest') === 0;
+}
+
+function remember_intended_url(?string $candidate = null): void
+{
+    $uri = $candidate ?? (string) ($_SERVER['REQUEST_URI'] ?? '');
+    if ($uri === '' || !str_starts_with($uri, '/')) {
+        return;
+    }
+    if (str_contains($uri, 'p=login') || str_contains($uri, 'p=session-ping') || str_contains($uri, 'p=salir')) {
+        return;
+    }
+    $_SESSION['intended_url'] = $uri;
+}
+
+function consume_intended_url(): string
+{
+    $intended = (string) ($_SESSION['intended_url'] ?? '');
+    unset($_SESSION['intended_url']);
+    if ($intended === '' || !str_starts_with($intended, '/index.php')) {
+        return '/index.php?p=dashboard';
+    }
+    if (str_contains($intended, 'p=login') || str_contains($intended, 'p=salir') || str_contains($intended, 'p=session-ping')) {
+        return '/index.php?p=dashboard';
+    }
+
+    return $intended;
+}
+
 function csrf_check(): void
 {
     $sent = $_POST['csrf'] ?? '';
     if (!is_string($sent) || !hash_equals(csrf_token(), $sent)) {
-        http_response_code(419);
-        exit('La sesión del formulario venció.');
+        $referer = (string) ($_SERVER['HTTP_REFERER'] ?? '');
+        $refererPath = parse_url($referer, PHP_URL_PATH);
+        $refererQuery = parse_url($referer, PHP_URL_QUERY);
+        if (is_string($refererPath) && $refererPath !== '') {
+            remember_intended_url($refererPath.(is_string($refererQuery) && $refererQuery !== '' ? '?'.$refererQuery : ''));
+        }
+        if (wants_json()) {
+            http_response_code(419);
+            header('Content-Type: application/json; charset=utf-8');
+            exit('{"message":"La sesión expiró. Inicia sesión nuevamente."}');
+        }
+        redirect('login');
     }
 }
 
@@ -264,6 +308,14 @@ function require_user(): array
 {
     $user = current_user();
     if (!$user) {
+        if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET') {
+            remember_intended_url();
+        }
+        if (wants_json()) {
+            http_response_code(401);
+            header('Content-Type: application/json; charset=utf-8');
+            exit('{"message":"La sesión expiró. Inicia sesión nuevamente."}');
+        }
         redirect('login');
     }
 
@@ -744,6 +796,11 @@ function layout(string $title, string $body, ?array $user, string $subtitle = ''
     $isDashboard = $here === 'resumen-comercial';
     echo '<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">';
     echo wcodex_favicon_html();
+    if ($user) {
+        echo '<meta name="session-login-url" content="/index.php?p=login">';
+        echo '<meta name="session-ping-url" content="/index.php?p=session-ping">';
+        echo '<script src="/js/session-watch.js"></script>';
+    }
     echo '<title>'.e($title).' · WCodex</title>';
     echo '<style>
       :root{--ink:#1c1915;--paper:#f6f3ee;--line:#e4ddd2;--gold:#8a6232}
@@ -1306,7 +1363,7 @@ function page_login(): void
         if ($row && (int) $row['is_active'] === 1 && password_verify((string) ($_POST['password'] ?? ''), $row['password_hash'])) {
             session_regenerate_id(true);
             $_SESSION['staff_id'] = (int) $row['id'];
-            redirect('dashboard');
+            redirect_url(consume_intended_url());
         }
         $error = '<p class="err">Correo o clave incorrectos.</p>';
     }
@@ -2099,6 +2156,15 @@ if ($page === 'salir') {
 }
 if ($page === 'login') {
     page_login();
+    exit;
+}
+if ($page === 'session-ping') {
+    if (!current_user()) {
+        http_response_code(401);
+        header('Content-Type: application/json; charset=utf-8');
+        exit('{"message":"La sesión expiró. Inicia sesión nuevamente."}');
+    }
+    http_response_code(204);
     exit;
 }
 if ($page === 'sync-ficha') {
